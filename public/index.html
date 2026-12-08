@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>晓问校园 · AI 校园智能问答助手</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#111331;--ink2:#4A4F6E;--ink3:#888EAC;--ink4:#B4B9D0;
+    --brand:#4A5BF7;--brand2:#7B4DFF;--brand-soft:#EDEFFF;
+    --teal:#0BB4A0;--teal-soft:#E4F8F4;
+    --amber:#F0A020;--amber-soft:#FFF4E0;
+    --pink:#EE5A8C;--pink-soft:#FFEDF3;
+    --bg:#F1F3F9;--card:#fff;--line:#E7E9F5;--line2:#F0F1F9;
+    --sh-sm:0 2px 6px rgba(24,28,80,.05);
+    --sh-md:0 14px 34px -18px rgba(24,28,80,.32);
+    --sh-lg:0 40px 90px -48px rgba(24,28,80,.55);
+    --r:18px;
+  }
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",-apple-system,sans-serif;
+    color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(880px 520px at 4% -6%,#E4E8FF 0%,rgba(228,232,255,0) 62%),
+      radial-gradient(700px 520px at 98% 4%,#DFF6F2 0%,rgba(223,246,242,0) 58%),
+      radial-gradient(900px 700px at 62% 108%,#F1E7FF 0%,rgba(241,231,255,0) 62%),
+      #F1F3F9;
+  }
+  svg.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .hidden{display:none!important}
+
+  /* ============ 登录页 ============ */
+  .login{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:1.06fr .94fr;background:#fff}
+  .login-left{
+    position:relative;overflow:hidden;color:#fff;padding:52px 60px;
+    display:flex;flex-direction:column;
+    background:linear-gradient(155deg,#161A47 0%,#241E66 42%,#3B2A88 100%);
+  }
+  .login-left::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(120% 90% at 20% 20%,#000 10%,transparent 78%);
+  }
+  .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+  .orb.a{width:420px;height:420px;background:#5C6BFF;left:-120px;top:-90px}
+  .orb.b{width:380px;height:380px;background:#00C9B1;right:-140px;bottom:60px;opacity:.34}
+  .orb.c{width:300px;height:300px;background:#A855F7;right:60px;top:-100px;opacity:.4}
+  .brand{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+  .brand-mark{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(140deg,#7B8BFF,#4A5BF7 55%,#7B4DFF);
+    box-shadow:0 10px 24px -10px rgba(74,91,247,.9),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand-mark svg{width:23px;height:23px;stroke:#fff;stroke-width:1.9}
+  .brand-txt b{display:block;font-size:17px;letter-spacing:.5px;font-weight:650}
+  .brand-txt span{font-size:11.5px;color:rgba(255,255,255,.55);letter-spacing:1.6px}
+  .login-hero{position:relative;z-index:2;margin:auto 0;padding-left:2px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;font-size:11.5px;letter-spacing:1.4px;
+    text-transform:uppercase;color:rgba(255,255,255,.68);font-weight:600;
+    padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.07);backdrop-filter:blur(6px);
+  }
+  .login-hero h1{
+    font-size:46px;line-height:1.24;font-weight:750;letter-spacing:-1.2px;margin:24px 0 18px;
+  }
+  .login-hero h1 em{
+    font-style:normal;
+    background:linear-gradient(100deg,#9FB0FF,#C9B6FF 60%,#7EE7D8);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .login-hero p{font-size:14.5px;line-height:1.85;color:rgba(255,255,255,.62);max-width:430px}
+  .feat{display:flex;flex-direction:column;gap:16px;margin-top:38px}
+  .feat-row{display:flex;gap:14px;align-items:flex-start}
+  .feat-ic{
+    width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#BFD2FF;
+  }
+  .feat-ic svg{width:17px;height:17px}
+  .feat-row b{font-size:13.5px;font-weight:600;display:block;margin-bottom:3px}
+  .feat-row span{font-size:12.5px;color:rgba(255,255,255,.5);line-height:1.6}
+  .login-foot{position:relative;z-index:2;font-size:11.5px;color:rgba(255,255,255,.38);display:flex;justify-content:space-between}
+
+  .login-right{position:relative;display:grid;place-items:center;background:#fff;padding:40px}
+  .award-badge{
+    position:absolute;top:30px;right:34px;display:flex;align-items:center;gap:7px;
+    font-size:11.5px;color:#6B4BD6;font-weight:600;letter-spacing:.3px;
+    padding:7px 13px;border-radius:999px;background:linear-gradient(100deg,#F4EFFF,#EEF2FF);
+    border:1px solid #E4DDFF;
+  }
+  .award-badge svg{width:14px;height:14px}
+  .login-form{width:100%;max-width:372px}
+  .login-form .kick{font-size:11.5px;letter-spacing:1.6px;color:var(--ink3);font-weight:600;text-transform:uppercase}
+  .login-form h2{font-size:29px;font-weight:750;letter-spacing:-.6px;margin:9px 0 8px}
+  .login-form .sub{font-size:13.5px;color:var(--ink3);line-height:1.7;margin-bottom:30px}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:8px}
+  .input-wrap{position:relative;display:flex;align-items:center}
+  .input-wrap svg.lead-ic{position:absolute;left:15px;width:17px;height:17px;stroke:var(--ink4)}
+  .input-wrap input{
+    width:100%;height:50px;border-radius:13px;border:1.5px solid var(--line);
+    background:#FAFBFF;padding:0 15px 0 44px;font-size:14px;color:var(--ink);
+    outline:none;transition:.2s;font-family:inherit;
+  }
+  .input-wrap input::placeholder{color:#B9BDD2}
+  .input-wrap input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(74,91,247,.1)}
+  .eye{position:absolute;right:12px;background:none;border:none;cursor:pointer;color:var(--ink4);display:grid;place-items:center;padding:4px}
+  .eye svg{width:17px;height:17px}
+  .form-row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 22px;font-size:12.5px}
+  .cbx{display:flex;align-items:center;gap:7px;color:var(--ink2);cursor:pointer}
+  .cbx input{width:15px;height:15px;accent-color:var(--brand);cursor:pointer}
+  .form-row a{color:var(--brand);text-decoration:none;font-weight:500}
+  .btn-primary{
+    width:100%;height:50px;border:none;border-radius:13px;cursor:pointer;
+    background:linear-gradient(100deg,#4A5BF7,#6C4BF5 55%,#7B4DFF);
+    color:#fff;font-size:14.5px;font-weight:600;letter-spacing:.5px;font-family:inherit;
+    box-shadow:0 14px 30px -14px rgba(74,91,247,.85);transition:.22s;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 18px 36px -14px rgba(74,91,247,.95)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-primary svg{width:17px;height:17px}
+  .divider{display:flex;align-items:center;gap:12px;margin:24px 0;color:var(--ink4);font-size:11.5px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .alt{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .alt button{
+    height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;
+    font-size:13px;color:var(--ink2);font-family:inherit;font-weight:500;
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:.18s;
+  }
+  .alt button:hover{border-color:#CFD4EE;background:#FAFBFF}
+  .alt svg{width:16px;height:16px}
+  .login-tip{margin-top:22px;font-size:11.5px;color:var(--ink4);line-height:1.75;text-align:center}
+  .login-tip b{color:var(--ink3);font-weight:600}
+
+  .auth-tabs{display:flex;gap:4px;background:#F4F5FB;border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:20px}
+  .auth-tabs button{flex:1;border:none;background:none;font-family:inherit;font-size:13px;color:var(--ink3);padding:9px;border-radius:8px;cursor:pointer;font-weight:500;transition:.16s}
+  .auth-tabs button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 3px 10px -4px rgba(24,28,80,.3)}
+  .reg-row{display:grid;grid-template-columns:1.5fr 1fr;gap:9px}
+  .reg-row input{width:100%;height:50px;border-radius:13px;border:1.5px solid var(--line);background:#FAFBFF;padding:0 14px;font-size:13px;font-family:inherit;color:var(--ink);outline:none;transition:.2s}
+  .reg-row input::placeholder{color:#B9BDD2}
+  .reg-row input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(74,91,247,.1)}
+  .auth-err{display:none;margin-bottom:14px;padding:10px 13px;border-radius:10px;background:#FFF1F1;border:1px solid #FFD9D9;color:#C0392B;font-size:12.5px;line-height:1.5}
+  .auth-err.show{display:block}
+  .db-pill{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;font-size:11.5px;color:var(--ink3)}
+  .db-pill i{width:6px;height:6px;border-radius:50%;background:#C9CDE2;flex:none;transition:.2s}
+  .db-pill.ok i{background:var(--teal);box-shadow:0 0 0 3px rgba(11,180,160,.16)}
+  .db-pill.bad i{background:#E5484D;box-shadow:0 0 0 3px rgba(229,72,77,.15)}
+  .db-pill a{color:var(--brand);text-decoration:none;font-weight:600}
+
+  /* ============ 主应用 ============ */
+  .app{position:relative;z-index:2;height:100vh;padding:14px}
+  .shell{
+    height:100%;background:#fff;border-radius:26px;border:1px solid #E9EBF7;
+    box-shadow:var(--sh-lg);display:grid;grid-template-columns:234px minmax(0,1fr) 358px;grid-template-rows:minmax(0,1fr);overflow:hidden;
+  }
+  /* 侧边栏 */
+  .side{
+    background:linear-gradient(180deg,#FAFBFF 0%,#F5F6FE 100%);
+    border-right:1px solid var(--line2);display:flex;flex-direction:column;padding:20px 14px 14px;min-height:0;
+  }
+  .side-brand{display:flex;align-items:center;gap:10px;padding:0 6px 20px}
+  .side-brand .brand-mark{width:36px;height:36px;border-radius:11px}
+  .side-brand .brand-mark svg{width:19px;height:19px}
+  .side-brand b{font-size:14.5px;font-weight:700;letter-spacing:.3px;display:block;color:var(--ink)}
+  .side-brand span{font-size:10.5px;color:var(--ink3);letter-spacing:.6px}
+  .new-chat{
+    display:flex;align-items:center;justify-content:center;gap:7px;height:40px;border-radius:11px;
+    background:linear-gradient(100deg,#4A5BF7,#6C4BF5);color:#fff;font-size:13px;font-weight:600;
+    cursor:pointer;border:none;font-family:inherit;margin-bottom:20px;
+    box-shadow:0 10px 22px -12px rgba(74,91,247,.9);transition:.2s;
+  }
+  .new-chat:hover{transform:translateY(-1px)}
+  .new-chat svg{width:15px;height:15px}
+  .side-label{font-size:10.5px;letter-spacing:1.3px;color:var(--ink4);font-weight:700;padding:0 8px;margin-bottom:9px;text-transform:uppercase}
+  .nav{display:flex;flex-direction:column;gap:2px;margin-bottom:22px}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:10px;
+    font-size:13px;color:var(--ink2);cursor:pointer;transition:.16s;border:none;background:none;
+    font-family:inherit;text-align:left;width:100%;position:relative;
+  }
+  .nav-item svg{width:17px;height:17px;stroke:var(--ink3);opacity:.9}
+  .nav-item:hover{background:#EEF0FB}
+  .nav-item.active{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 4px 12px -6px rgba(24,28,80,.18)}
+  .nav-item.active svg{stroke:var(--brand)}
+  .nav-item.active::before{content:"";position:absolute;left:-14px;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+  .nav-item .cnt{margin-left:auto;font-size:10.5px;color:var(--ink4);font-weight:500}
+  .hist{flex:1;min-height:0;overflow-y:auto;margin-bottom:10px}
+  .hist-item{
+    display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;font-size:12.5px;
+    color:var(--ink2);cursor:pointer;transition:.16s;line-height:1.4;
+  }
+  .hist-item:hover{background:#EEF0FB}
+  .hist-item .dt{width:5px;height:5px;border-radius:50%;background:#C9CDE2;flex:none}
+  .hist-item.on{background:#fff;box-shadow:0 4px 12px -8px rgba(24,28,80,.25);color:var(--ink);font-weight:500}
+  .hist-item.on .dt{background:var(--teal)}
+  .hist-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side-user{
+    display:flex;align-items:center;gap:9px;padding:9px;border-radius:12px;background:#fff;
+    box-shadow:0 4px 14px -10px rgba(24,28,80,.4);cursor:pointer;
+  }
+  .avatar{
+    width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12.5px;
+    font-weight:700;color:#fff;background:linear-gradient(135deg,#4A5BF7,#7B4DFF);
+  }
+  .side-user b{font-size:12.5px;display:block;line-height:1.35}
+  .side-user div{min-width:0}
+  .side-user span{font-size:10.5px;color:var(--ink3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-user svg{margin-left:auto;width:15px;height:15px;stroke:var(--ink4)}
+  .side-meta{
+    display:none;align-items:center;gap:9px;padding:9px;border-radius:12px;background:#fff;
+    box-shadow:0 4px 14px -10px rgba(24,28,80,.4);
+  }
+  .side-meta .sm-ic{
+    width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);
+  }
+  .side-meta .sm-ic svg{width:16px;height:16px}
+  .side-meta b{font-size:12px;display:block;line-height:1.35;color:var(--ink2);font-weight:600}
+  .side-meta span{font-size:10px;color:var(--ink4);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 主区 */
+  .main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;background:#fff}
+  .topbar{
+    height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.9);backdrop-filter:blur(8px);
+  }
+  .crumb{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600}
+  .crumb .live{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(11,180,160,.16)}
+  .crumb .sep{color:var(--line);font-weight:400}
+  .crumb .soft{color:var(--ink3);font-weight:400;font-size:12.5px}
+  .top-right{display:flex;align-items:center;gap:8px}
+  .icon-btn{
+    width:33px;height:33px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;
+    display:grid;place-items:center;color:var(--ink3);transition:.16s;
+  }
+  .icon-btn:hover{background:#F7F8FF;color:var(--brand);border-color:#DDE1F5}
+  .icon-btn svg{width:16px;height:16px}
+  .chip-lib{
+    display:flex;align-items:center;gap:6px;height:33px;padding:0 11px;border-radius:9px;
+    background:var(--brand-soft);color:var(--brand);font-size:11.5px;font-weight:600;
+  }
+  .chip-lib svg{width:14px;height:14px}
+
+  .stream{flex:1;overflow-y:auto;padding:0 0 8px;scroll-behavior:smooth}
+  .stream::-webkit-scrollbar,.hist::-webkit-scrollbar,.rail-body::-webkit-scrollbar{width:6px}
+  .stream::-webkit-scrollbar-thumb,.hist::-webkit-scrollbar-thumb,.rail-body::-webkit-scrollbar-thumb{background:#DFE2F0;border-radius:3px}
+  .stream::-webkit-scrollbar-track{background:transparent}
+
+  /* 欢迎态 */
+  .stream.center{display:flex;flex-direction:column}
+  .stream.center .welcome{margin:auto;width:100%}
+  .welcome{padding:38px 40px;max-width:720px;margin:0 auto;animation:fadeUp .5s ease both}
+  .no-anim *,.no-anim *::before,.no-anim *::after{animation:none!important;transition:none!important}
+  .wtag{
+    display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--teal);
+    background:var(--teal-soft);padding:6px 12px;border-radius:999px;font-weight:600;
+  }
+  .wtag svg{width:13px;height:13px}
+  .welcome h1{font-size:33px;font-weight:750;letter-spacing:-.9px;line-height:1.28;margin:18px 0 12px}
+  .welcome h1 em{
+    font-style:normal;background:linear-gradient(100deg,#4A5BF7,#7B4DFF 55%,#0BB4A0);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .welcome .wp{font-size:13.5px;color:var(--ink3);line-height:1.8;max-width:540px}
+  .bigsearch{
+    margin:28px 0 26px;display:flex;align-items:center;gap:12px;height:62px;padding:0 10px 0 20px;
+    background:#fff;border:1.5px solid var(--line);border-radius:17px;
+    box-shadow:0 18px 44px -28px rgba(74,91,247,.75);transition:.2s;
+  }
+  .bigsearch:focus-within{border-color:#C9CFFB;box-shadow:0 0 0 5px rgba(74,91,247,.09),0 20px 46px -26px rgba(74,91,247,.85)}
+  .bigsearch > svg{width:20px;height:20px;stroke:var(--brand)}
+  .bigsearch input{flex:1;border:none;outline:none;font-size:14.5px;font-family:inherit;color:var(--ink);background:transparent;height:100%}
+  .bigsearch input::placeholder{color:#AEB3CB}
+  .kbd{font-size:10.5px;color:var(--ink4);border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#FAFBFF}
+  .send-btn{
+    width:42px;height:42px;border-radius:12px;border:none;cursor:pointer;flex:none;
+    background:linear-gradient(135deg,#4A5BF7,#7B4DFF);color:#fff;display:grid;place-items:center;
+    box-shadow:0 10px 20px -10px rgba(74,91,247,.95);transition:.18s;
+  }
+  .send-btn:hover{transform:scale(1.04)}
+  .send-btn svg{width:18px;height:18px;stroke-width:2}
+  .sec-label{font-size:11.5px;color:var(--ink4);font-weight:700;letter-spacing:1.1px;margin-bottom:12px;text-transform:uppercase}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+  .cat{
+    background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 15px;cursor:pointer;
+    transition:.2s;position:relative;overflow:hidden;
+  }
+  .cat:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:#DDE1F5}
+  .cat-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:12px}
+  .cat-ic svg{width:19px;height:19px}
+  .cat.c1 .cat-ic{background:var(--brand-soft);color:var(--brand)}
+  .cat.c2 .cat-ic{background:var(--teal-soft);color:var(--teal)}
+  .cat.c3 .cat-ic{background:var(--amber-soft);color:#D98A0B}
+  .cat b{font-size:13.5px;display:block;margin-bottom:5px}
+  .cat p{font-size:11.5px;color:var(--ink3);line-height:1.6;margin-bottom:10px}
+  .cat .go{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--ink4);font-weight:500}
+  .cat .go svg{width:12px;height:12px}
+  .cat:hover .go{color:var(--brand)}
+  .hots{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:36px}
+  .hot{
+    display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink2);cursor:pointer;transition:.18s;
+  }
+  .hot:hover{border-color:#C9CFFB;background:#FAFBFF;color:var(--brand);transform:translateY(-1px)}
+  .hot svg{width:13px;height:13px;stroke:var(--ink4)}
+  .hot:hover svg{stroke:var(--brand)}
+
+  /* 对话 */
+  .thread{padding:24px 40px 20px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+  .msg{display:flex;gap:11px;animation:fadeUp .38s ease both}
+  .msg.me{justify-content:flex-end}
+  .msg.me .ava{display:none}
+  .ava{
+    width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,#4A5BF7,#7B4DFF);box-shadow:0 6px 14px -8px rgba(74,91,247,.9);
+  }
+  .ava svg{width:17px;height:17px;stroke:#fff}
+  .ava.me{background:linear-gradient(135deg,#0BB4A0,#0E9F8E);border-radius:50%;font-size:12px;font-weight:700;color:#fff}
+  .msg-body{min-width:0;max-width:100%;flex:1}
+  .msg.me .msg-body{flex:none;max-width:78%;display:flex;justify-content:flex-end}
+  .bubble-me{
+    background:linear-gradient(100deg,#4A5BF7,#6C4BF5);color:#fff;padding:12px 16px;border-radius:16px 16px 4px 16px;
+    font-size:13.5px;line-height:1.65;box-shadow:0 12px 26px -16px rgba(74,91,247,.95);
+  }
+  .bubble{
+    background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:16px 18px;
+    box-shadow:var(--sh-sm);
+  }
+  .b-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+  .b-head .who{font-size:12.5px;font-weight:700}
+  .tag-live{
+    font-size:10px;font-weight:700;color:var(--teal);background:var(--teal-soft);
+    padding:2.5px 7px;border-radius:5px;letter-spacing:.3px;
+  }
+  .b-head .t{margin-left:auto;font-size:10.5px;color:var(--ink4)}
+  .tag-warn{
+    font-size:10px;font-weight:700;color:#B26A00;background:var(--amber-soft);
+    padding:2.5px 7px;border-radius:5px;letter-spacing:.3px;
+  }
+  .nf-list{display:flex;flex-direction:column;gap:6px;margin-top:15px}
+  .nf-item{
+    display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;
+    border:1px solid var(--line);background:#FAFBFF;font-size:12.8px;color:var(--ink2);
+    cursor:pointer;transition:.16s;line-height:1.5;
+  }
+  .nf-item:hover{border-color:#C9CFFB;background:#fff;color:var(--brand)}
+  .nf-item svg{width:14px;height:14px;stroke:var(--ink4);flex:none}
+  .nf-item:hover svg{stroke:var(--brand)}
+  .ft-meta{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .ft-doc{
+    font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+    padding:3px 9px;border-radius:6px;
+  }
+  .ft-art{
+    font-size:11.5px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#4A5BF7,#7B4DFF);padding:3px 9px;border-radius:6px;
+  }
+  .ft-quote{
+    background:#FAFBFF;border-left:3px solid var(--brand);border-radius:0 10px 10px 0;
+    padding:12px 15px;font-size:13.2px;line-height:1.95;color:#2A2F52;margin-top:2px;
+  }
+  .trace{
+    display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink3);
+    background:#F8F9FE;border:1px solid #EEF0F9;border-radius:9px;padding:8px 11px;margin-bottom:13px;
+  }
+  .trace svg{width:13px;height:13px;stroke:var(--brand);opacity:.85}
+  .trace b{color:var(--brand);font-weight:600}
+  .trace .chev{margin-left:auto;stroke:var(--ink4)}
+  .lead{font-size:13.8px;line-height:1.85;color:#2A2F52}
+  .lead strong{color:var(--brand);font-weight:650}
+  .sec{margin-top:16px}
+  .sec-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink3);letter-spacing:.6px;margin-bottom:9px;text-transform:uppercase}
+  .sec-h::after{content:"";flex:1;height:1px;background:var(--line2)}
+  .list{display:flex;flex-direction:column;gap:7px}
+  .li{display:flex;gap:9px;font-size:13px;line-height:1.65;color:#33385C}
+  .li .dot{
+    width:15px;height:15px;border-radius:50%;flex:none;margin-top:2px;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);
+  }
+  .li .dot svg{width:9px;height:9px;stroke-width:3}
+  .tags{display:flex;flex-wrap:wrap;gap:7px}
+  .tg{
+    font-size:12px;color:#3D4368;background:#F6F7FD;border:1px solid #ECEEF9;
+    padding:5px 10px;border-radius:8px;font-weight:500;
+  }
+  .steps{display:flex;flex-direction:column;position:relative}
+  .step{display:flex;gap:11px;padding-bottom:13px;position:relative}
+  .step:last-child{padding-bottom:0}
+  .step .num{
+    width:21px;height:21px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4A5BF7,#7B4DFF);
+    z-index:2;box-shadow:0 3px 8px -3px rgba(74,91,247,.8);
+  }
+  .step .bar{position:absolute;left:10px;top:21px;bottom:0;width:1.5px;background:#E5E8F8}
+  .step:last-child .bar{display:none}
+  .step .txt{font-size:12.8px;line-height:1.6;color:#33385C;padding-top:1.5px}
+  .step .txt b{color:var(--ink);font-weight:600}
+  .step .txt i{font-style:normal;color:var(--ink4);font-size:11.5px;margin-left:5px}
+  .note{
+    margin-top:14px;display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.7;color:#5A6086;
+    background:#FBFBFF;border:1px dashed #E2E5F5;border-radius:10px;padding:10px 12px;
+  }
+  .note svg{width:14px;height:14px;stroke:var(--amber);flex:none;margin-top:1.5px}
+  .src{
+    margin-top:16px;display:flex;align-items:center;gap:11px;padding:11px 13px;
+    border-radius:12px;background:linear-gradient(100deg,#F4F6FF,#F6F2FF);border:1px solid #E7E9FB;
+    cursor:pointer;transition:.18s;
+  }
+  .src:hover{border-color:#C9CFFB;box-shadow:0 10px 24px -16px rgba(74,91,247,.8)}
+  .src-ic{
+    width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;
+    background:#fff;color:var(--brand);box-shadow:0 3px 8px -4px rgba(24,28,80,.3);
+  }
+  .src-ic svg{width:16px;height:16px}
+  .src-b{flex:1;min-width:0}
+  .src-b .k{font-size:10.5px;color:var(--ink3);letter-spacing:.5px;font-weight:600;margin-bottom:2px}
+  .src-b .v{font-size:12.5px;color:#2E3355;line-height:1.5}
+  .src-b .v b{color:var(--brand)}
+  .pg-badge{
+    font-size:11.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4A5BF7,#7B4DFF);
+    padding:4px 9px;border-radius:7px;letter-spacing:.4px;box-shadow:0 4px 10px -5px rgba(74,91,247,.9);
+  }
+  .b-foot{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line2)}
+  .b-foot button{
+    display:flex;align-items:center;gap:5px;border:none;background:none;cursor:pointer;
+    font-size:11.5px;color:var(--ink3);padding:5px 8px;border-radius:7px;font-family:inherit;transition:.16s;
+  }
+  .b-foot button:hover{background:#F5F6FD;color:var(--brand)}
+  .b-foot svg{width:13px;height:13px}
+  .b-foot .sp{margin-left:auto;font-size:11px;color:var(--ink4)}
+
+  .typing{display:flex;align-items:center;gap:5px;padding:6px 2px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--brand);opacity:.35;animation:bounce 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  .typing span{font-size:12px;color:var(--ink3);margin-left:6px}
+
+  /* 输入区 */
+  .composer-wrap{flex:none;padding:8px 40px 16px;max-width:760px;margin:0 auto;width:100%}
+  .composer{
+    display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);
+    border-radius:15px;padding:8px 8px 8px 16px;transition:.2s;box-shadow:0 10px 30px -24px rgba(24,28,80,.9);
+  }
+  .composer:focus-within{border-color:#C9CFFB;box-shadow:0 0 0 4px rgba(74,91,247,.08),0 14px 34px -26px rgba(74,91,247,.9)}
+  .composer input{flex:1;border:none;outline:none;font-size:13.5px;font-family:inherit;color:var(--ink);background:transparent;padding:6px 0}
+  .composer input::placeholder{color:#B0B5CC}
+  .c-tool{width:32px;height:32px;border-radius:9px;border:none;background:#F7F8FD;color:var(--ink3);display:grid;place-items:center;cursor:pointer;transition:.16s}
+  .c-tool:hover{background:var(--brand-soft);color:var(--brand)}
+  .c-tool svg{width:15px;height:15px}
+  .c-send{
+    width:34px;height:34px;border-radius:10px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#4A5BF7,#7B4DFF);color:#fff;display:grid;place-items:center;
+    box-shadow:0 8px 18px -10px rgba(74,91,247,.95);transition:.18s;flex:none;
+  }
+  .c-send:hover{transform:scale(1.05)}
+  .c-send svg{width:16px;height:16px;stroke-width:2}
+  .disclaimer{text-align:center;font-size:10.5px;color:var(--ink4);margin-top:9px;line-height:1.5}
+
+  /* 右栏 */
+  .rail{border-left:1px solid var(--line2);background:linear-gradient(180deg,#FCFCFF,#F8F9FE);display:flex;flex-direction:column;min-width:0;min-height:0}
+  .rail-hd{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line2)}
+  .rail-hd b{font-size:13px;font-weight:700}
+  .rail-hd span{font-size:10.5px;color:var(--ink4)}
+  .rail-body{flex:1;min-height:0;overflow-y:auto;padding:16px}
+  .r-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:13px;box-shadow:var(--sh-sm)}
+  .rc-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .rc-t{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ink2)}
+  .rc-t svg{width:14px;height:14px;stroke:var(--brand)}
+  .paper{
+    position:relative;background:#FFFDF6;border:1px solid #EBE3D2;border-radius:10px;padding:16px 15px 11px;
+    font-family:"Songti SC",SimSun,"Noto Serif SC",serif;color:#3B3527;
+    box-shadow:inset 0 0 40px rgba(186,164,120,.13),0 3px 10px -6px rgba(90,70,30,.3);
+  }
+  .paper::before{
+    content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,transparent 0 25px,rgba(178,158,118,.11) 25px 26px);
+    opacity:.7;
+  }
+  .paper-hd{font-size:11.5px;font-weight:700;letter-spacing:.6px;margin-bottom:11px;color:#6B5E42;display:flex;align-items:center;gap:6px}
+  .paper-hd::after{content:"";flex:1;height:1px;background:#E4DAC4}
+  .paper-body{font-size:12.3px;line-height:26px;position:relative;z-index:1;text-align:justify}
+  .paper-body p{margin-bottom:0}
+  .paper-body .ind{text-indent:2em}
+  .paper-body mark{
+    background:linear-gradient(180deg,transparent 52%,#FFE39B 52%);color:inherit;padding:0 1px;font-weight:600;
+    box-decoration-break:clone;
+  }
+  .paper-ft{margin-top:9px;text-align:right;font-size:10.5px;color:#9A8C6E;position:relative;z-index:1}
+  .paper-tab{
+    position:absolute;top:-9px;right:10px;font-size:10px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#4A5BF7,#7B4DFF);padding:3px 8px;border-radius:6px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 4px 10px -5px rgba(74,91,247,.9);letter-spacing:.3px;
+  }
+  .rc-link{
+    width:100%;margin-top:11px;height:34px;border-radius:9px;border:1px solid #E7E9F8;background:#FAFBFF;
+    font-size:12px;color:var(--brand);font-weight:600;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;gap:5px;transition:.16s;
+  }
+  .rc-link:hover{background:var(--brand-soft);border-color:#D5DAF8}
+  .rc-link svg{width:13px;height:13px}
+  .meta-row{display:flex;justify-content:space-between;font-size:11.5px;padding:7px 0;border-bottom:1px dashed var(--line2);color:var(--ink3)}
+  .meta-row:last-child{border:none;padding-bottom:0}
+  .meta-row b{color:var(--ink2);font-weight:600}
+  .rel{display:flex;flex-direction:column;gap:2px}
+  .rel button{
+    display:flex;align-items:center;gap:8px;text-align:left;border:none;background:none;cursor:pointer;
+    font-size:12.2px;color:var(--ink2);padding:8px 8px;border-radius:8px;font-family:inherit;
+    line-height:1.45;transition:.16s;
+  }
+  .rel button:hover{background:#F6F7FE;color:var(--brand)}
+  .rel button svg{width:13px;height:13px;stroke:var(--ink4);flex:none}
+  .rel button:hover svg{stroke:var(--brand)}
+  .rel button em{
+    font-style:normal;font-size:9.5px;color:var(--ink4);border:1px solid var(--line);border-radius:4px;
+    padding:1px 4px;margin-left:auto;flex:none;
+  }
+  .rail-foot{padding:12px 16px;border-top:1px solid var(--line2);font-size:10.5px;color:var(--ink4);display:flex;gap:6px;align-items:center;line-height:1.5;flex:none}
+  .rail-foot svg{width:12px;height:12px;flex:none}
+
+  /* 手册弹窗 */
+  .modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:32px;animation:fadeIn .22s ease both}
+  .modal-bg{position:absolute;inset:0;background:rgba(16,19,48,.45);backdrop-filter:blur(6px)}
+  .manual{
+    position:relative;width:100%;max-width:1000px;height:100%;max-height:720px;background:#fff;border-radius:22px;
+    box-shadow:0 60px 120px -40px rgba(10,14,50,.65);display:grid;grid-template-columns:250px 1fr;grid-template-rows:minmax(0,1fr);overflow:hidden;
+    animation:pop .26s cubic-bezier(.2,.9,.3,1.1) both;
+  }
+  .m-side{background:linear-gradient(180deg,#FAFBFF,#F4F6FE);border-right:1px solid var(--line2);padding:20px 14px;display:flex;flex-direction:column;min-height:0}
+  .m-side .cover{
+    border-radius:13px;padding:16px 14px;color:#fff;margin-bottom:18px;position:relative;overflow:hidden;flex:none;
+    background:linear-gradient(150deg,#242A68,#3C2F86 60%,#4A3AA0);box-shadow:0 12px 26px -16px rgba(36,42,104,.9);
+  }
+  .m-side .cover::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.09);right:-40px;top:-40px}
+  .m-side .cover small{font-size:9px;letter-spacing:1.3px;color:rgba(255,255,255,.6);display:block;margin-bottom:7px}
+  .m-side .cover b{font-size:15px;line-height:1.45;font-weight:700;display:block}
+  .m-side .cover .ver{
+    display:inline-block;margin-top:10px;font-size:10px;background:rgba(255,255,255,.16);
+    padding:3px 8px;border-radius:5px;color:#D8DCF8;
+  }
+  .toc-lb{font-size:10.5px;letter-spacing:1.2px;color:var(--ink4);font-weight:700;margin:0 6px 8px;flex:none}
+  .toc{display:flex;flex-direction:column;gap:1px;overflow-y:auto;flex:1;min-height:0}
+  .toc::-webkit-scrollbar{width:6px}
+  .toc::-webkit-scrollbar-thumb{background:#DFE2F0;border-radius:3px}
+  .toc::-webkit-scrollbar-track{background:transparent}
+  .toc-sec{margin-bottom:2px}
+  .toc-sec-h{
+    display:flex;align-items:center;gap:6px;width:100%;border:none;background:none;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:600;color:var(--ink2);padding:8px 9px;
+    border-radius:8px;text-align:left;transition:.16s;
+  }
+  .toc-sec-h:hover{background:#EEF0FB}
+  .toc-sec-h.on{color:var(--brand);background:#fff;box-shadow:0 4px 12px -8px rgba(24,28,80,.3)}
+  .toc-sec-h span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toc-sec-h .ic{width:13px;height:13px;stroke:var(--ink4);transition:transform .2s;flex:none}
+  .toc-sec.open .toc-sec-h .ic{transform:rotate(180deg)}
+  .toc-docs{display:none;padding:2px 0 4px 6px}
+  .toc-sec.open .toc-docs{display:block}
+  .toc-doc{
+    display:flex;gap:6px;width:100%;border:none;background:none;cursor:pointer;font-family:inherit;
+    font-size:11.3px;color:var(--ink3);padding:6px 8px;border-radius:7px;text-align:left;
+    line-height:1.4;transition:.14s;
+  }
+  .toc-doc:hover{background:#EEF0FB;color:var(--brand)}
+  .toc-doc.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .toc-doc span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toc-doc i{font-style:normal;font-size:9.5px;color:var(--ink4);flex:none;margin-top:1px}
+  .toc-doc.on i{color:var(--brand);opacity:.7}
+  .m-main{display:flex;flex-direction:column;min-width:0;background:#F2F0E9}
+  .m-top{
+    height:58px;flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;
+    border-bottom:1px solid var(--line2);
+  }
+  .m-top .mt{font-size:13px;font-weight:700}
+  .m-top .ms{font-size:11.5px;color:var(--ink3);margin-top:2px}
+  .m-top .seg{display:flex;margin-left:auto;background:#F4F5FB;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+  .m-top .seg button{
+    border:none;background:none;font-family:inherit;font-size:11.5px;color:var(--ink3);
+    padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:500;transition:.16s;white-space:nowrap;
+  }
+  .m-top .seg button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 2px 6px -2px rgba(24,28,80,.28)}
+  .m-top .close{
+    margin-left:4px;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    display:grid;place-items:center;cursor:pointer;color:var(--ink3);transition:.16s;
+  }
+  .m-top .close:hover{background:#FFF1F1;color:#E5484D;border-color:#FFD9D9}
+  .m-top .close svg{width:16px;height:16px}
+  .page-area{flex:1;overflow-y:auto;padding:26px 34px 40px;display:flex;justify-content:center;align-items:center}
+  .book-page{
+    width:100%;max-width:600px;background:#FFFDF7;border:1px solid #E9E1CD;border-radius:4px;
+    padding:42px 46px 30px;position:relative;display:flex;flex-direction:column;
+    box-shadow:0 20px 46px -26px rgba(90,70,30,.4),0 1px 0 #fff inset;
+    font-family:"Songti SC",SimSun,"Noto Serif SC",serif;color:#332D20;
+  }
+  .book-page::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(178,158,118,.09) 31px 32px);
+  }
+  .bp-ch{font-size:12px;color:#8A7A56;letter-spacing:1px;margin-bottom:7px;text-align:center}
+  .bp-h{font-size:19px;font-weight:700;text-align:center;margin-bottom:20px;letter-spacing:.5px;position:relative;z-index:1}
+  .bp-h::after{content:"";display:block;width:44px;height:2px;background:#C9B98F;margin:12px auto 0;border-radius:2px}
+  .bp-body{font-size:13.3px;line-height:32px;text-align:justify;position:relative;z-index:1;color:#3B3527}
+  .bp-body p{text-indent:2em;margin-bottom:10px}
+  .bp-body mark{background:linear-gradient(180deg,transparent 54%,#FFDE8A 54%);font-weight:600;padding:0 1px;box-decoration-break:clone}
+  .bp-num{text-align:center;margin-top:auto;padding-top:30px;font-size:11px;color:#9A8C6E;position:relative;z-index:1}
+  .m-foot{
+    height:60px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;background:#fff;
+    border-top:1px solid var(--line2);
+  }
+  .pdf-area{flex:1;min-height:0;position:relative;background:#525659;display:flex}
+  .pdf-area iframe{width:100%;height:100%;border:none;display:block;background:#525659}
+  .pdf-ext{
+    position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:5px;
+    background:rgba(255,255,255,.95);color:var(--ink2);font-size:11.5px;font-weight:600;
+    padding:7px 12px;border-radius:8px;text-decoration:none;border:1px solid #E3E6F2;
+    box-shadow:0 8px 20px -10px rgba(0,0,0,.6);transition:.16s;
+  }
+  .pdf-ext:hover{color:var(--brand);background:#fff}
+  .m-foot .pgsel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}
+  .m-foot .pgsel b{color:var(--brand);font-weight:700}
+  .m-foot .sp{flex:1}
+  .btn-ok{
+    height:34px;padding:0 16px;border-radius:9px;border:none;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(100deg,#4A5BF7,#7B4DFF);
+    box-shadow:0 8px 18px -10px rgba(74,91,247,.9);display:flex;align-items:center;gap:5px;
+  }
+  .btn-ok svg{width:14px;height:14px}
+  .btn-sec{
+    height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    color:var(--ink2);font-size:12.5px;font-weight:600;text-decoration:none;
+    display:none;align-items:center;gap:5px;transition:.16s;
+  }
+  .btn-sec.show{display:flex}
+  .btn-sec:hover{color:var(--brand);border-color:#D5DAF8;background:#FAFBFF}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+
+  @media (max-width:1240px){
+    .shell{grid-template-columns:234px minmax(0,1fr)}
+    .rail{display:none}
+  }
+  @media (max-width:900px){
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .side{display:none}
+    .login{grid-template-columns:1fr}
+    .login-left{display:none}
+  }
+</style>
+<link rel="stylesheet" href="/workbench.css?v=9" />
+</head>
+<body>
+
+<!-- 图标库 -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v18H6.5A2.5 2.5 0 014 18.5z"/><path d="M4 18.5A2.5 2.5 0 016.5 16H19"/><path d="M8 7h7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0115 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 018 0v3.5"/><circle cx="12" cy="15.5" r="1.2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 9.6 9.6 0 01-4.2-1L3 20.5l1.6-4.4A8.4 8.4 0 0121 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M6.5 8v5a3 3 0 003 3h4.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 10-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.5 20a1.8 1.8 0 003 0"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2.3c-.8.5-1.6 1-1.6 2.2"/><path d="M12 16.8h.01"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0"/><path d="M12 17.5V21"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h8"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 21V10l5-7 1.5 1.2a2 2 0 01.6 2.1L13 10h5.5a2 2 0 012 2.3l-1.1 6.7a2 2 0 01-2 1.7z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M17 3v11l-5 7-1.5-1.2a2 2 0 01-.6-2.1L11 14H5.5a2 2 0 01-2-2.3l1.1-6.7a2 2 0 012-1.7z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s7.5-3.5 7.5-9.5V6L12 3 4.5 6v5.5C4.5 17.5 12 21 12 21z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-wechat" viewBox="0 0 24 24"><path d="M9 4C5.1 4 2 6.7 2 10c0 1.9 1 3.5 2.6 4.6L4 17l2.7-1.4c.7.2 1.5.3 2.3.3h.6"/><path d="M15.5 9c3.6 0 6.5 2.4 6.5 5.4 0 1.6-.8 3-2.2 4l.3 2.2-2.3-1.2c-.7.2-1.5.3-2.3.3-3.6 0-6.5-2.4-6.5-5.3S11.9 9 15.5 9z"/></symbol>
+  <symbol id="i-idcard" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2"/><path d="M14 10h4M14 13.5h3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></symbol>
+  <symbol id="i-todo" viewBox="0 0 24 24"><path d="M3.5 6l2 2 3.5-3.5"/><path d="M12.5 6H20"/><path d="M3.5 12l2 2 3.5-3.5"/><path d="M12.5 12H20"/><path d="M3.5 18l2 2 3.5-3.5"/><path d="M12.5 18H20"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3.5h11a2 2 0 012 2v15H8a2 2 0 01-2-2z"/><path d="M9 3.5v17"/><path d="M12.5 8h4M12.5 12h4M12.5 16h2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l.8 12a2 2 0 002 1.9h5.4a2 2 0 002-1.9l.8-12"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 00-3-3L5 17z"/><path d="M14.5 6.5l3 3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-chevL" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chevR" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="M7.5 13.5L12 9l4.5 4.5"/><path d="M4.5 4.5h15"/></symbol>
+  <symbol id="i-exam" viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19"/><path d="M9 12h6M9 15.5h6"/><path d="M9 8.5h2.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20.5h16"/><path d="M5 20v-6M9.7 20V9M14.4 20v-9M19 20V4.5"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.6"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+</svg>
+
+<!-- ================= 登录页 ================= -->
+<section class="login" id="login">
+  <div class="login-left">
+    <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><use href="#i-book"/></svg></div>
+      <div class="brand-txt">
+        <b>晓问校园</b>
+        <span>XIAOWEN CAMPUS AI</span>
+      </div>
+    </div>
+
+    <div class="login-hero">
+      <span class="eyebrow"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24"><use href="#i-spark"/></svg> AI + 校园智慧生活服务</span>
+      <h1>把整本《学生手册》<br>装进一个<em>对话框</em></h1>
+      <p>规章制度、办事流程、校园活动，一句话问清楚。每个答案都标注手册原文页码，点开即可逐字核对。</p>
+
+      <div class="feat">
+        <div class="feat-row">
+          <div class="feat-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-search"/></svg></div>
+          <div><b>自然语言检索</b><span>不用背章节名，像问学长学姐一样提问</span></div>
+        </div>
+        <div class="feat-row">
+          <div class="feat-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+          <div><b>答案精确到页码</b><span>引用《学生手册（2025 修订）》条款，可一键跳转原文</span></div>
+        </div>
+        <div class="feat-row">
+          <div class="feat-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-layers"/></svg></div>
+          <div><b>一站式校园事务</b><span>学籍、奖助、宿舍、活动，一个入口全部找齐</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-foot">
+      <span>© 2026 琼台师范学院 学生工作部（处）</span>
+      <span>技术支持 · 信息化建设中心</span>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="award-badge">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-bolt"/></svg>
+      AI 应用场景创新大赛 · 参赛作品
+    </div>
+
+    <div class="login-form">
+      <div class="kick">Campus Identity</div>
+      <h2 id="authTitle">登录晓问校园</h2>
+      <div class="sub" id="authSub">使用学号登录，查询学校规章制度、办事流程与校园活动信息</div>
+
+      <div class="auth-tabs">
+        <button class="on" id="tabLogin" onclick="setAuthMode('login')">登录</button>
+        <button id="tabReg" onclick="setAuthMode('register')">注册新账号</button>
+      </div>
+
+      <div class="field reg-only" style="display:none">
+        <label>姓名</label>
+        <div class="input-wrap">
+          <svg class="ic lead-ic" viewBox="0 0 24 24"><use href="#i-user"/></svg>
+          <input id="in-name" type="text" placeholder="请输入真实姓名" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>学号 / 工号</label>
+        <div class="input-wrap">
+          <svg class="ic lead-ic" viewBox="0 0 24 24"><use href="#i-idcard"/></svg>
+          <input id="in-account" type="text" placeholder="请输入学号" value="202301152038" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="field reg-only" style="display:none">
+        <label>学院 / 年级</label>
+        <div class="reg-row">
+          <input id="in-college" type="text" placeholder="学院，如 信息科学技术学院" />
+          <input id="in-grade" type="text" placeholder="年级，如 2023 级" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>登录密码</label>
+        <div class="input-wrap">
+          <svg class="ic lead-ic" viewBox="0 0 24 24"><use href="#i-lock"/></svg>
+          <input id="in-pwd" type="password" placeholder="请输入密码" value="campus2025" />
+          <button class="eye" type="button" onclick="togglePwd()"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eye"/></svg></button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="cbx"><input type="checkbox" checked /> 保持登录状态</label>
+        <a href="/db-settings.html">数据库设置</a>
+      </div>
+
+      <div class="auth-err" id="authErr"></div>
+
+      <button class="btn-primary" id="btnAuth" onclick="doAuth()">
+        <span id="btnAuthText">登录并开始提问</span>
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+      </button>
+
+      <div class="db-pill" id="dbPill"><i></i><span>正在检测数据库…</span></div>
+
+      <div class="login-tip">
+        演示账号 <b>202301152038</b> / 密码 <b>campus2025</b><br>
+        账号与问答记录存储在你配置的数据库中，可随时更换
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 主应用 ================= -->
+<div class="app hidden" id="app">
+  <div class="shell">
+
+    <!-- 侧栏 -->
+    <aside class="side">
+      <div class="side-brand">
+        <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><use href="#i-book"/></svg></div>
+        <div><b>晓问校园</b><span>AI CAMPUS ASSISTANT</span></div>
+      </div>
+
+      <button class="new-chat" onclick="newChat()">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg> 发起新对话
+      </button>
+
+      <div class="side-label">功能</div>
+      <nav class="nav">
+        <button class="nav-item active" id="navChat" onclick="closeWorkbench()"><svg class="ic" viewBox="0 0 24 24"><use href="#i-chat"/></svg> 智能问答</button>
+        <button class="nav-item" id="navHall" onclick="openHall()"><svg class="ic" viewBox="0 0 24 24"><use href="#i-grid"/></svg> 功能大厅 <span class="cnt" id="hallCnt">·</span></button>
+        <button class="nav-item" onclick="openFullManual()"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg> 手册全文检索 <span class="cnt">370页</span></button>
+        <button class="nav-item" onclick="location.href='/kb-import.html'"><svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg> 知识库更新</button>
+        <button class="nav-item" id="navDb" onclick="location.href='/db-settings.html'"><svg class="ic" viewBox="0 0 24 24"><use href="#i-layers"/></svg> 数据库连接 <span class="cnt" id="dbCnt">·</span></button>
+      </nav>
+
+      <div class="side-label">最近对话</div>
+      <div class="hist">
+        <div class="hist-item" data-id="attendance" onclick="ask('不上课会有什么处罚？')"><i class="dt"></i><span>旷课处罚与考勤规定</span></div>
+        <div class="hist-item" data-id="scholarship" onclick="ask('国家励志奖学金的申请条件和流程是什么？')"><i class="dt"></i><span>国家励志奖学金申请条件</span></div>
+        <div class="hist-item" data-id="studentcard" onclick="ask('补办学生证需要哪些材料？')"><i class="dt"></i><span>学生证遗失补办流程</span></div>
+        <div class="hist-item" data-id="major" onclick="ask('转专业什么时候可以申请？')"><i class="dt"></i><span>转专业申请时间与条件</span></div>
+        <div class="hist-item" data-id="dorm" onclick="ask('宿舍管理规定有哪些？')"><i class="dt"></i><span>宿舍管理与门禁规定</span></div>
+        <div class="hist-item" data-id="exam" onclick="ask('考试违纪会怎么处理？')"><i class="dt"></i><span>考试违纪处理办法</span></div>
+        <div class="hist-item" data-id="activity" onclick="ask('第二课堂学分怎么获得？')"><i class="dt"></i><span>第二课堂学分与活动</span></div>
+      </div>
+
+      <div class="side-user" id="sideUser" onclick="logout()" title="点击退出登录">
+        <div class="avatar" id="userAvatar">李</div>
+        <div><b id="userName">李明轩 · 2023 级</b><span id="userMeta">信息科学技术学院</span></div>
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+      </div>
+
+      <div class="side-meta" id="sideMeta">
+        <div class="sm-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+        <div><b>知识库来源</b><span>琼台师范学院学生手册（2025 修订）</span></div>
+      </div>
+    </aside>
+
+    <!-- 主区 -->
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">
+          <i class="live"></i> 智能问答
+          <span class="sep">/</span>
+          <span class="soft">已接入《学生手册（2025 修订）》</span>
+        </div>
+        <div class="top-right">
+          <div class="chip-lib"><svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg> 校方数据源</div>
+          <button class="icon-btn" title="待办与提醒" onclick="openWorkbench('todos')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bell"/></svg></button>
+          <button class="icon-btn" title="学习工作台说明" onclick="wbAbout()"><svg class="ic" viewBox="0 0 24 24"><use href="#i-help"/></svg></button>
+        </div>
+      </header>
+
+      <div class="stream center" id="stream">
+
+        <!-- 欢迎态 -->
+        <div class="welcome" id="welcome">
+          <div class="wtag"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg> 知识库已同步 · 覆盖 5 编 49 项制度 · 370 页</div>
+          <h1>校园事务，<em>问一句</em>就清楚</h1>
+          <p class="wp">整合《学生手册》全文、办事流程与校园活动信息，给出可直接办事的答案，并标注原文页码供你核对。</p>
+
+          <div class="bigsearch">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+            <input id="biginput" placeholder="例如：国家励志奖学金需要哪些条件？" onkeydown="if(event.key==='Enter')ask(this.value)" />
+            <span class="kbd">Enter</span>
+            <button class="send-btn" onclick="ask(document.getElementById('biginput').value)"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+          </div>
+
+          <div class="sec-label">按类别查找</div>
+          <div class="cats">
+            <div class="cat c1" onclick="ask('学生手册里关于奖助学金的规定有哪些？')">
+              <div class="cat-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+              <b>规章制度</b>
+              <p>学籍 · 宿舍 · 奖惩 · 考试</p>
+              <div class="go">370 页全文 <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+            </div>
+            <div class="cat c2" onclick="ask('补办学生证需要哪些材料？')">
+              <div class="cat-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-flow"/></svg></div>
+              <b>办事流程</b>
+              <p>材料 · 地点 · 时限</p>
+              <div class="go">20 项高频事项 <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+            </div>
+            <div class="cat c3" onclick="ask('本周有哪些校园活动可以参加？')">
+              <div class="cat-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-cal"/></svg></div>
+              <b>活动信息</b>
+              <p>讲座 · 竞赛 · 志愿服务</p>
+              <div class="go">实时更新 <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+            </div>
+          </div>
+
+          <div class="wb-promo" onclick="openWorkbench('today')">
+            <div class="wb-promo-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-grid"/></svg></div>
+            <div class="wb-promo-txt">
+              <b>功能大厅</b>
+              <span>今日日程、课表、考试、成绩、待办、知识库、提示词、用量与设置，9 个面板一处整理；也可以直接对助理说「周五下午三点前交实验报告」。</span>
+            </div>
+            <div class="wb-promo-stats" id="wbPromoStats">
+              <div class="wb-promo-stat"><b>·</b><span>今日课程</span></div>
+              <div class="wb-promo-stat"><b>·</b><span>待办</span></div>
+              <div class="wb-promo-stat"><b>·</b><span>待复习</span></div>
+            </div>
+            <div class="wb-promo-go"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></div>
+          </div>
+
+          <div class="sec-label">同学们常问</div>
+          <div class="hots">
+            <div class="hot" onclick="ask('国家励志奖学金的申请条件和流程是什么？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg> 国家励志奖学金怎么申请？</div>
+            <div class="hot" onclick="ask('补办学生证需要哪些材料？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg> 学生证丢了怎么办？</div>
+            <div class="hot" onclick="ask('转专业什么时候可以申请？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg> 转专业的申请时间</div>
+            <div class="hot" onclick="ask('宿舍管理规定有哪些？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg> 宿舍可以养宠物吗？</div>
+            <div class="hot" onclick="ask('考试违纪会怎么处理？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg> 考试违纪怎么处理？</div>
+            <div class="hot" onclick="ask('不上课会有什么处罚？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg> 旷课会有什么处罚？</div>
+            <div class="hot" onclick="ask('这周有什么课？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-grid"/></svg> 这周有什么课？</div>
+            <div class="hot" onclick="ask('今天有什么安排？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-clock"/></svg> 今天有什么安排？</div>
+            <div class="hot" onclick="ask('我有哪些待办？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-todo"/></svg> 我有哪些待办？</div>
+            <div class="hot" onclick="ask('最近有什么考试？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-exam"/></svg> 最近有什么考试？</div>
+            <div class="hot" onclick="ask('我的GPA多少？')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-chart"/></svg> 我的 GPA 多少？</div>
+          </div>
+        </div>
+
+        <!-- 对话线程 -->
+        <div class="thread hidden" id="thread"></div>
+
+      </div>
+
+      <div class="composer-wrap hidden" id="composerWrap">
+        <div class="composer">
+          <input id="composerInput" placeholder="继续追问，或换个说法再问一次…" onkeydown="if(event.key==='Enter')ask(this.value)" />
+          <button class="c-tool" onclick="toast('语音输入功能演示中')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-mic"/></svg></button>
+          <button class="c-send" onclick="ask(document.getElementById('composerInput').value)"><svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div class="disclaimer">回答由 AI 依据《琼台师范学院学生手册（2025 修订）》生成，重要事项请以学生工作处解释为准</div>
+      </div>
+
+      <!-- ============ 功能面板（由 workbench.js 驱动） ============ -->
+      <section class="wb hidden" id="workbench">
+        <header class="wb-top">
+          <div class="wb-title">
+            <b id="wbPanelTitle">今日日程</b>
+            <span id="wbTerm">课表、待办、今日安排与知识点</span>
+          </div>
+          <div class="wb-actions" id="wbActions"></div>
+        </header>
+        <div class="wb-tabs" id="wbTabs">
+          <button class="wb-tab on" data-wb="today" onclick="wbSwitch('today')">今日日程</button>
+          <button class="wb-tab" data-wb="schedule" onclick="wbSwitch('schedule')">课表</button>
+          <button class="wb-tab" data-wb="exams" onclick="wbSwitch('exams')">考试</button>
+          <button class="wb-tab" data-wb="grades" onclick="wbSwitch('grades')">成绩</button>
+          <button class="wb-tab" data-wb="todos" onclick="wbSwitch('todos')">待办 <i id="wbTodoDot"></i></button>
+          <button class="wb-tab" data-wb="knowledge" onclick="wbSwitch('knowledge')">知识库 <i id="wbKnowDot"></i></button>
+          <button class="wb-tab" data-wb="prompts" onclick="wbSwitch('prompts')">提示词</button>
+          <button class="wb-tab" data-wb="usage" onclick="wbSwitch('usage')">用量</button>
+          <button class="wb-tab" data-wb="settings" onclick="wbSwitch('settings')">设置</button>
+        </div>
+        <div class="wb-body" id="wbBody"></div>
+      </section>
+    </main>
+
+    <!-- 右栏 -->
+    <aside class="rail">
+      <div class="rail-hd">
+        <b>依据来源</b>
+        <span>学生手册 · 实时定位</span>
+      </div>
+      <div class="rail-body" id="railBody">
+        <!-- 由 JS 渲染 -->
+      </div>
+      <div class="rail-foot">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>
+        所有答案均可追溯至手册原文，点击卡片查看完整页面
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- ================= 手册弹窗 ================= -->
+<div class="modal hidden" id="modal">
+  <div class="modal-bg" onclick="closeManual()"></div>
+  <div class="manual">
+    <aside class="m-side">
+      <div class="cover">
+        <small>QIONGTAI NORMAL UNIVERSITY</small>
+        <b>学生手册<br>（2025 修订）</b>
+        <span class="ver">5 编 49 项制度 · 内页 370 页</span>
+      </div>
+      <div class="toc-lb">目录</div>
+      <div class="toc" id="toc"></div>
+    </aside>
+
+    <div class="m-main">
+      <div class="m-top">
+        <div>
+          <div class="mt" id="mTitle">第三编 学生资助</div>
+          <div class="ms" id="mSub">国家励志奖学金</div>
+        </div>
+        <div class="seg">
+          <button class="on" id="segPaper" onclick="switchTab('paper')">原文摘录</button>
+          <button id="segPdf" onclick="switchTab('pdf')">原书 PDF</button>
+        </div>
+        <button class="close" onclick="closeManual()"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="page-area" id="pageArea">
+        <div class="book-page">
+          <div class="bp-ch" id="bpCh">第三编　学生资助</div>
+          <h3 class="bp-h" id="bpH">国家励志奖学金管理实施细则　第五条</h3>
+          <div class="bp-body" id="bpBody"></div>
+          <div class="bp-num" id="bpNum">— 150 —</div>
+        </div>
+      </div>
+
+      <div class="pdf-area hidden" id="pdfArea">
+        <iframe id="pdfFrame" title="琼台师范学院学生手册（2025 修订）原文"></iframe>
+      </div>
+
+      <div class="m-foot">
+        <div class="pgsel">当前定位：<b id="mPage">第 150 页</b></div>
+        <div class="sp"></div>
+        <a class="btn-sec" id="pdfExt" href="#" target="_blank" rel="noopener">在浏览器中打开 ↗</a>
+        <button class="btn-ok" onclick="closeManual()"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg> 已核对，返回问答</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const KB_FALLBACK = [
+  {
+    id: 'scholarship',
+    kw: ['奖学金', '励志', '奖助', '资助', '困难'],
+    q: '国家励志奖学金的申请条件和流程是什么？',
+    page: 150,
+    chapter: '第三编 学生资助 · 国家励志奖学金管理实施细则 第五条',
+    title: '国家励志奖学金',
+    head: '第三编　学生资助',
+    headNum: '国家励志奖学金管理实施细则　第五条',
+    lead: '奖励标准为 <strong>5000 元 / 人·年</strong>，用于奖励<strong>二年级以上（含二年级）</strong>品学兼优的家庭经济困难在校本专科生，每学年评审一次，一次性发放并记入学生学籍档案。',
+    cond: [
+      '二年级以上（含二年级）全日制在校本专科生',
+      '评选年度已被我校认定为家庭经济困难学生',
+      '综合测评排名不低于本专业本年级困难学生人数的 20%',
+      '学业成绩平均分 80 分（含）以上，所修课程无重修或补考',
+      '参评学年未受过任何纪律处分'
+    ],
+    mats: ['国家励志奖学金申请表', '家庭经济困难认定材料', '学年成绩单', '个人书面申请'],
+    steps: [
+      ['学生书面申请', '向所在专业班级提出申请并递交申请表'],
+      ['班级民主评议', '班主任任组长，评议推荐后上报二级学院'],
+      ['学院评审公示', '确定初评名单，在学院范围内公示'],
+      ['学校审核', '学生资助管理中心复核并组织评审'],
+      ['校长办公会 + 全校公示', '通过后在校内公示不少于 5 个工作日'],
+      ['上报省教育厅 · 发放', '公示无异议后上报，奖金一次性发放']
+    ],
+    note: '同一学年内可同时申请国家助学金，但不能同时获得国家奖学金 ｜ 咨询：学生工作处学生资助管理中心',
+    excerpt: [
+      '第三条　国家励志奖学金用于奖励全日制本、专科二年级以上（含二年级）品学兼优的家庭经济困难在校学生。',
+      '第四条　国家励志奖学金的奖励标准为每人每年 5000 元。',
+      '<mark>第五条　国家励志奖学金的申请条件：5. 家庭经济困难，生活俭朴，评选年度为我校认定的家庭经济困难学生；6. 在校期间学习成绩优秀，参评学年度综合测评成绩排名不低于本专业本年级困难学生人数 20%，学业成绩平均分 80 分（含 80 分）以上；7. 参评学年未受过任何纪律处分；8. 参评学年所修课程（不含公选课）无重修或补考科目。</mark>',
+      '第七条　同一学年内，申请国家励志奖学金的学生可以同时申请并获得国家助学金，但不能同时获得国家奖学金。',
+      '第九条　国家励志奖学金一次性发放给获奖学生，并记入学生学籍档案。'
+    ],
+    rel: ['国家奖学金和励志奖学金能同时拿吗？', '家庭经济困难学生怎么认定？', '国家助学金的资助标准是多少？']
+  },
+  {
+    id: 'studentcard',
+    kw: ['学生证', '补办', '遗失', '丢了', '证件'],
+    q: '学生证丢了怎么补办？',
+    page: 367,
+    chapter: '第五编 其他 · 学生证管理办法 第四条',
+    title: '学生证补办',
+    head: '第五编　其他',
+    headNum: '琼台师范学院学生证管理办法　第四条',
+    lead: '学生证遗失或损坏需补办的，向所在学院提交补办申请表，经<strong>二级学院、学生工作处审核</strong>并缴纳工本费 <strong>5 元</strong>后办理；补领后又找到原证的，应交回学生工作处注销。',
+    cond: [
+      '我校在籍在校学生，学生证遗失或损坏',
+      '一个学生不得同时持有两个学生证',
+      '转借他人或一人使用两个学生证，按情节给予纪律处分'
+    ],
+    mats: ['学生证补办申请表', '学院审核意见', '工本费 5 元'],
+    steps: [
+      ['提交申请', '向所在学院提交学生证补办申请表'],
+      ['学院审核', '二级学院审核并签署意见'],
+      ['学校审核缴费', '学生工作处审核，缴纳工本费 5 元'],
+      ['领取新证', '办理完成后领取，原证同时作废']
+    ],
+    note: '办理单位：学生工作处 ｜ 补办火车票优惠卡每学期末与磁卡充值同步进行',
+    excerpt: [
+      '一、学生证是学生的身份证明，新生入学复查合格的，由学校统一发给。',
+      '二、学生证只限本人使用。学生应珍惜、爱护，注意保管、避免遗失，不得损坏，不准转借。学生不得擅自涂改学生证所填写内容。',
+      '<mark>四、学生如将学生证遗失或损坏需要补办的，需向所在学院提交补办申请表，经二级学院、学生工作处审核并缴纳工本费后，方可办理。补办学生证，缴纳工本费 5 元。</mark>',
+      '五、学生在办理补领手续后又找到丢失学生证时，应将找到的学生证交回学生工作处统一注销。一个学生不得同时持有两个学生证。'
+    ],
+    rel: ['学生证乘车区间怎么更改？', '火车票优惠卡怎么充值？', '毕业时学生证需要交回吗？']
+  },
+  {
+    id: 'major',
+    kw: ['转专业', '换专业', '专业'],
+    q: '转专业什么时候可以申请？',
+    page: 220,
+    chapter: '第四编 教学管理 · 全日制普通本科转专业管理办法 第五条',
+    title: '转专业申请',
+    head: '第四编　教学管理',
+    headNum: '全日制普通本科转专业管理办法　第五条',
+    lead: '可在入学后的<strong>第一、二、三、四学期中段</strong>提交申请，原则上每学期<strong>第 10 周</strong>开展；在校期间<strong>仅允许转专业一次</strong>，各专业接收名额不超过该专业该年级学生总人数的 <strong>20%</strong>。',
+    cond: [
+      '具有我校普通全日制本科学籍的在校学生',
+      '拥护党的领导，遵纪守法，学习态度端正',
+      '对转入专业确有浓厚兴趣、志向和基础',
+      '身体条件符合转入专业高考录取体检要求',
+      '正在休学、保留学籍者及特殊招生形式录取者不得转专业'
+    ],
+    mats: ['转专业申请表', '专业认知报告', '成绩单', '学院要求的其他材料'],
+    steps: [
+      ['查看通知', '教务处发布转专业通知及各专业实施方案'],
+      ['提交申请', '规定时间内提交，每次只能填报一个志愿'],
+      ['学院考核', '接收学院组织笔试 / 面试 / 笔试+面试'],
+      ['拟录取公示', '教务处审批并公示拟录取名单'],
+      ['办理学籍异动', '公示无异议后办理，新学期到新学院报到']
+    ],
+    note: '转出不限制、转入有条件 ｜ 办理单位：教务处 ｜ 原专业已修课程按《本科学生学分认定和转换暂行办法》处理',
+    excerpt: [
+      '第五条　具备我校普通全日制本科学籍的在校学生，可在入学后的第一、第二、第三及第四学期的学期中段提交转专业申请，原则上在每学期第 10 周开展转专业工作，具体时间以学校正式通知为准。学生在校期间原则上仅允许转专业一次，不得重复申请。',
+      '<mark>第六条　实施"转出不限制，转入有条件"政策机制。各专业不得限制学生转出名额，充分尊重学生转出意愿；各专业接收转入学生的名额原则上不超过该专业该年级学生总人数的 20%（四舍五入取整数）。</mark>',
+      '第十二条　学生根据学校转专业相关通知文件要求，在规定时间内提交转专业申请。每次申请转专业只能填报一个拟转专业志愿。'
+    ],
+    rel: ['转专业后学分怎么认定？', '转专业考核考什么？', '艺体类专业能转普通专业吗？']
+  },
+  {
+    id: 'dorm',
+    kw: ['宿舍', '寝室', '住宿', '门禁', '宠物', '晚归', '电器'],
+    q: '宿舍可以养宠物吗？有哪些禁止行为？',
+    page: 81,
+    chapter: '第二编 学生管理 · 学生宿舍管理条例 第十五条',
+    title: '学生宿舍管理',
+    head: '第二编　学生管理',
+    headNum: '琼台师范学院学生宿舍管理条例　第十五条',
+    labels: ['禁止事项', '申请材料', '办理流程'],
+    lead: '宿舍区<strong>严禁饲养各种小动物或宠物</strong>，严禁使用电磁炉、电饭煲、热得快等电器；晚归须出示学生证经宿管员核实登记，未经批准不得擅自在校外住宿。',
+    cond: [
+      '严禁在宿舍区内饲养各种小动物或宠物（第十五条）',
+      '严禁偷电、乱拉电线；禁用电磁炉、电饭煲、热得快、电热毯等（第二十一条）',
+      '不得私自留宿外来人员，不得留宿异性（第十四条）',
+      '晚归须出示学生证等有效证件，经宿舍管理员核实登记后方可进楼（第二十条）',
+      '未经批准不得擅自在校外住宿，否则按有关规定给予纪律处分（第八条）'
+    ],
+    mats: ['校外住宿申请表（如需走读）', '家长签字同意书', '相关证明材料（住址 / 残疾 / 疾病）'],
+    steps: [
+      ['晚归进楼', '出示学生证，经宿管员核实登记'],
+      ['外出实习 · 请假', '到宿管中心登记，不在校住宿须报备'],
+      ['假期留校', '放假前向学院申请，批准后方可留校'],
+      ['校外住宿', '本人申请 + 家长签字 + 学院初审 + 学生工作处复核']
+    ],
+    note: '管理单位：后勤服务中心 · 宿管中心 ｜ 宿舍行为表现记入个人生活档案，作为综合测评、评奖评优依据',
+    excerpt: [
+      '第十四条　任何单位和个人不得私自留宿外来人员，不得在宿舍内留宿异性。',
+      '<mark>第十五条　学生严禁在宿舍区内饲养各种小动物或宠物。</mark>',
+      '第二十条　宿舍按时开、关大门，宿舍闭门后因特殊情况要外出的，由本人申请，征得班主任或分管辅导员同意后，向宿舍管理员出示有效证件并予以登记；学生晚归要出示学生证等有效证件，经宿舍管理员核实登记后方可进楼。',
+      '第二十一条　严禁偷电、乱拉电线；严禁使用电磁炉、电饭煲、热得快、电热毯和一些低安全性电器；严禁燃放烟花爆竹，不准使用明火。'
+    ],
+    rel: ['校外住宿怎么申请？', '宿舍可以申请调换床位吗？', '宿舍水电费怎么交？']
+  },
+  {
+    id: 'exam',
+    kw: ['作弊', '违纪', '考试', '处分', '挂科'],
+    q: '考试作弊会怎么处理？',
+    page: 213,
+    chapter: '第四编 教学管理 · 学生考试违纪违规处理办法 第七条',
+    title: '考试违纪与作弊处理',
+    head: '第四编　教学管理',
+    headNum: '学生考试违纪违规处理办法　第七条',
+    lead: '作弊课程成绩记 <strong>0 分</strong>；一般作弊给予<strong>记过</strong>处分，累计两次给予<strong>留校察看</strong>，超过两次给予<strong>开除学籍</strong>；严重作弊直接留校察看，再次作弊即开除学籍。',
+    cond: [
+      '违纪（未构成作弊）：责令改正，成绩以零分计并通报批评',
+      '一学期累计两次违纪：警告；三次及以上：严重警告',
+      '作弊（第四条任一情形）：终止考试，成绩记 0 分，给予记过处分',
+      '累计两次作弊：留校察看；作弊超过两次：开除学籍',
+      '严重作弊（替考、组织作弊、窃卷等）：留校察看，再次即开除学籍'
+    ],
+    mats: ['《学生考试违纪违规行为告知书》', '违纪作弊证据材料', '学生申辩材料'],
+    steps: [
+      ['现场取证', '监考教师填写告知书，暂扣作弊材料与工具'],
+      ['签字认可', '学生在告知书和证据材料上签字'],
+      ['学院申辩', '2 个工作日内可向所在学院提出申辩'],
+      ['报送教务处', '学院 3 个工作日内将有关材料报教务处'],
+      ['通报与处分', '教务处 10 个工作日内通报，学生工作处 15 个工作日内认定处分']
+    ],
+    note: '构成违反治安管理行为的移交公安机关，构成犯罪的依法追究刑事责任 ｜ 申诉依据《学生校内申诉管理规定》（P122）',
+    excerpt: [
+      '第四条　学生违背考试公平、公正原则，有下列行为之一的，认定为考试作弊：5. 在考试过程中抄袭他人答案，或有意为他人抄袭提供方便……8. 使用通讯设备、电子设备通话、查询、发送或接收信息的……',
+      '<mark>第七条　对有第四条、第五条所列行为之一者，终止该生本场课程考试，该门课程考试成绩以零分计，并分别作出如下处理：1. 对有第四条任意一项行为者，给予记过处分。累计两次作弊行为者，给予留校察看处分。作弊行为超过两次，给予开除学籍处分。2. 对有第五条任意一项行为者给予留校察看处分。再次出现作弊或严重作弊行为给予开除学籍处分。</mark>',
+      '第六条　对有第三条任意一项行为者，责令其立即改正；不听劝告者，终止其考试，该门课程成绩以零分计，并给予通报批评；一学期内累计两次违纪者，给予警告处分，累计三次及以上违纪者，给予严重警告处分。'
+    ],
+    rel: ['考试违纪和作弊怎么区分？', '对处分结果不服怎么申诉？', '作弊会记入档案吗？']
+  },
+  {
+    id: 'activity',
+    kw: ['活动', '讲座', '竞赛', '社团', '志愿', '报名', '第二课堂'],
+    q: '第二课堂学分怎么获得？',
+    page: 189,
+    chapter: '第四编 教学管理 · “第二课堂成绩单”制度实施办法 第一条',
+    title: '第二课堂与校园活动',
+    head: '第四编　教学管理',
+    headNum: '“第二课堂成绩单”制度实施办法　第一条',
+    labels: ['参与要求', '八大模块', '获取流程'],
+    lead: '本专科生必须修满《办法》规定的<strong>“第二课堂成绩单”学分方可毕业</strong>，第二课堂与第一课堂成绩单一并纳入毕业档案，涵盖思想政治素养、社会责任担当等<strong>八大模块</strong>。',
+    cond: [
+      '全体在校本专科生均须修满规定学分方可毕业',
+      '活动以课外活动为载体，纳入学校人才培养体系',
+      '成绩单与第一课堂成绩单一并归入毕业学生档案',
+      '各二级学院是第二课堂实践活动和课程成绩实施的主体'
+    ],
+    mats: ['思想政治素养', '社会责任担当', '实践实习能力', '创新创业能力', '文体素质拓展', '劳动教育实践', '成长履历', '技能培训认证'],
+    steps: [
+      ['报名参与', '通过校团委 / 学院发布的第二课堂活动报名'],
+      ['活动记录', '参与情况由活动组织方在系统内记录'],
+      ['班级认定', '班级认定小组（班主任任组长）认定成绩'],
+      ['学院审核公示', '学院审核后统一公示'],
+      ['报校团委 · 教务处存档', '成绩单归入毕业档案']
+    ],
+    note: '主管：校团委“第二课堂成绩单”制度实施工作办公室 ｜ 相关：《学生社团管理办法》（P300）、《大学生志愿服务管理办法》（P325）',
+    excerpt: [
+      '第一条　“第二课堂成绩单”制度是学校综合改革方案的重要组成部分，是学校进一步深化以学分制为核心的学籍管理模块。本专科生必须修满《办法》规定的“第二课堂成绩单”学分方可毕业，第二课堂和第一课堂成绩单一并纳入毕业学生档案。',
+      '<mark>第三条　“第二课堂成绩单”课程内容，根据学校构建素质养成、知识传授、能力培养和创新创业教育“四位一体”的教育模式，主要涵盖思想政治素养、社会责任担当、实践实习能力、创新创业能力、文体素质拓展、劳动教育实践、成长履历、技能培训认证等八大模块。</mark>'
+    ],
+    rel: ['学生社团怎么申请成立？', '志愿服务时长怎么认定？', '第二课堂学分不够能毕业吗？']
+  }
+];
+
+let KB = KB_FALLBACK.slice();
+let FT_TOTAL = 0;
+
+let HOT_TOC = [
+  ['学校概况', 'P1'],
+  ['第一编　政策法规', 'P8'],
+  ['第二编　学生管理', 'P54'],
+  ['第三编　学生资助', 'P134'],
+  ['第四编　教学管理', 'P172'],
+  ['第五编　其他', 'P300']
+];
+
+let current = KB[0];
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const money = n => n;
+
+function togglePwd(){
+  const i = $('#in-pwd');
+  i.type = i.type === 'password' ? 'text' : 'password';
+}
+
+/* ================= 后端接口 ================= */
+const API = {
+  token: localStorage.getItem('xw_token') || '',
+  async req(path, opts = {}) {
+    const headers = {};
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    if (this.token) headers['Authorization'] = 'Bearer ' + this.token;
+    const res = await fetch(path, { ...opts, headers });
+    let data = null;
+    try { data = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error((data && data.error) || ('请求失败 ' + res.status));
+    return data;
+  }
+};
+
+let authMode = 'login';
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const reg = mode === 'register';
+  $('#tabLogin').classList.toggle('on', !reg);
+  $('#tabReg').classList.toggle('on', reg);
+  document.querySelectorAll('.reg-only').forEach(el => { el.style.display = reg ? '' : 'none'; });
+  $('#authTitle').textContent = reg ? '创建校园账号' : '登录晓问校园';
+  $('#authSub').textContent = reg
+    ? '注册后即可提问，账号信息写入你配置的数据库'
+    : '使用学号登录，查询学校规章制度、办事流程与校园活动信息';
+  $('#btnAuthText').textContent = reg ? '注册并进入' : '登录并开始提问';
+  $('#authErr').classList.remove('show');
+  if (reg) {
+    $('#in-account').value = '';
+    $('#in-pwd').value = '';
+  } else {
+    $('#in-account').value = '202301152038';
+    $('#in-pwd').value = 'campus2025';
+  }
+}
+
+async function doAuth() {
+  const err = $('#authErr');
+  const label = $('#btnAuthText');
+  const btn = $('#btnAuth');
+  err.classList.remove('show');
+  const studentNo = $('#in-account').value.trim();
+  const password = $('#in-pwd').value;
+  if (!studentNo || !password) {
+    err.textContent = '请填写学号和密码';
+    err.classList.add('show');
+    return;
+  }
+  const original = label.textContent;
+  label.textContent = authMode === 'register' ? '注册中…' : '验证中…';
+  btn.disabled = true;
+  try {
+    let data;
+    if (authMode === 'register') {
+      data = await API.req('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          studentNo,
+          name: $('#in-name').value.trim(),
+          password,
+          college: $('#in-college').value.trim(),
+          grade: $('#in-grade').value.trim()
+        })
+      });
+    } else {
+      data = await API.req('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ studentNo, password })
+      });
+    }
+    API.token = data.token;
+    localStorage.setItem('xw_token', data.token);
+    enterApp(data.user);
+  } catch (e) {
+    err.textContent = e.message || '登录失败，请确认后端服务已启动';
+    err.classList.add('show');
+    label.textContent = original;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function applyUser(u) {
+  const userCard = $('#sideUser');
+  const metaCard = $('#sideMeta');
+  if (!u) {
+    if (userCard) userCard.style.display = 'none';
+    if (metaCard) metaCard.style.display = 'flex';
+    return;
+  }
+  if (userCard) userCard.style.display = 'flex';
+  if (metaCard) metaCard.style.display = 'none';
+  const av = $('#userAvatar');
+  if (av) av.textContent = (u.name || '?').trim().charAt(0);
+  const nm = $('#userName');
+  if (nm) nm.textContent = u.name + (u.grade ? ' · ' + u.grade.replace(/\s*级$/, '') + ' 级' : '');
+  const mt = $('#userMeta');
+  if (mt) mt.textContent = u.college || '学生';
+}
+
+function enterApp(user) {
+  applyUser(user);
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  renderRail(current, false);
+  loadHistory();
+  setTimeout(() => { const el = $('#biginput'); if (el) el.focus(); }, 300);
+}
+
+function logout() {
+  if (!confirm('确定退出登录？')) return;
+  API.token = '';
+  localStorage.removeItem('xw_token');
+  location.reload();
+}
+
+async function loadKB() {
+  try {
+    const res = await fetch('/api/kb');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.items && data.items.length) {
+      KB = data.items;
+      if (data.chapters && data.chapters.length) {
+        HOT_TOC = data.chapters.map(c => [c.name, 'P' + c.page]);
+      }
+      if (data.totalBlocks) FT_TOTAL = data.totalBlocks;
+      if (data.sections && data.sections.length) {
+        SECTIONS = data.sections;
+        // 若弹窗已打开，补渲染一次目录
+        if (!$('#modal').classList.contains('hidden') && current) renderToc(current.page);
+      }
+      current = KB[0];
+      renderRail(current, false);
+    }
+  } catch (_) {}
+}
+
+async function loadHistory() {
+  try {
+    const data = await API.req('/api/history');
+    const box = document.querySelector('.hist');
+    if (!box || !data.list || !data.list.length) return;
+    box.innerHTML = data.list.slice(0, 8).map(c => `
+      <div class="hist-item" data-q="${encodeURIComponent(c.question)}" onclick="ask(decodeURIComponent(this.dataset.q))">
+        <i class="dt"></i><span>${c.question}</span>
+      </div>`).join('');
+  } catch (_) {}
+}
+
+async function checkDbStatus() {
+  const pill = $('#dbPill');
+  const cnt = $('#dbCnt');
+  try {
+    const res = await fetch('/api/db/status');
+    const s = await res.json();
+    if (s.connected) {
+      if (pill) {
+        pill.className = 'db-pill ok';
+        pill.innerHTML = `<i></i><span>${s.driverLabel || s.driver} 已连接 · 用户 ${s.stats ? s.stats.users : '–'} 人 · <a href="/db-settings.html">配置</a></span>`;
+      }
+      if (cnt) cnt.textContent = (s.stats ? s.stats.users : 0) + ' 用户';
+    } else {
+      if (pill) {
+        pill.className = 'db-pill bad';
+        pill.innerHTML = '<i></i><span>数据库未连接 · <a href="/db-settings.html">去配置</a></span>';
+      }
+      if (cnt) cnt.textContent = '未连接';
+    }
+  } catch (e) {
+    if (pill) {
+      pill.className = 'db-pill bad';
+      pill.innerHTML = '<i></i><span>未检测到后端服务 · 请运行 node server.js</span>';
+    }
+    if (cnt) cnt.textContent = '离线';
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function renderRailEmpty(){
+  $('#railBody').innerHTML = `
+    <div class="r-card" style="padding:26px 18px;text-align:center">
+      <div style="width:46px;height:46px;border-radius:13px;background:#F4F5FB;display:grid;place-items:center;margin:0 auto 13px;color:var(--ink4)">
+        <svg class="ic" style="width:21px;height:21px" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:7px">本次未检索到条款</div>
+      <div style="font-size:11.5px;color:var(--ink4);line-height:1.75">
+        没有可靠依据时，这里不显示任何原文，避免把不相关的条款当答案。
+      </div>
+    </div>
+    <div class="r-card">
+      <div class="rc-hd"><div class="rc-t"><svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg> 可以试试这样问</div></div>
+      <div style="font-size:11.8px;color:var(--ink3);line-height:1.9">
+        · 旷课一次扣多少学时？<br>
+        · 学生证丢了怎么补办？<br>
+        · 转专业第几周申请？<br>
+        · 宿舍能用电磁炉吗？
+      </div>
+    </div>`;
+}
+
+async function resolveAnswer(question) {
+  try {
+    const history = (window.__aiHistory || []).slice(-8);
+    const data = await API.req('/api/ask', {
+      method: 'POST',
+      body: JSON.stringify({ question, history })
+    });
+    // 后端明确返回「没找到」时保持 null，不要再用本地数据兜底
+    return {
+      item: (data && data.item) || null,
+      aiError: (data && data.aiError) || '',
+      aiEnabled: Boolean(data && data.aiEnabled)
+    };
+  } catch (_) {
+    // 后端不可用时才退回本地匹配
+    return { item: match(question), aiError: '', aiEnabled: false };
+  }
+}
+
+function renderNotFound(q){
+  const safe = q.replace(/[<>]/g, '');
+  const picks = KB.slice(0, 4).map(it => `
+    <div class="nf-item" data-q="${encodeURIComponent(it.q)}" onclick="ask(decodeURIComponent(this.dataset.q))">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+      <span>${it.q}</span>
+    </div>`).join('');
+
+  return `
+  <div class="msg ai">
+    <div class="ava"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+    <div class="msg-body">
+      <div class="bubble">
+        <div class="b-head">
+          <span class="who">校园问答助手</span>
+          <span class="tag-warn">未找到直接依据</span>
+          <span class="t">刚刚</span>
+        </div>
+        <p class="lead">《琼台师范学院学生手册（2025 修订）》里没有检索到与「${safe}」直接对应的条款。可以换个说法再问，或者看看下面这些常问问题。</p>
+        <div class="nf-list">${picks}</div>
+        <div class="note">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>
+          <span>本助手只依据手册原文作答：检索不到时会明确说明，不会凭空编造条款和页码。</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;left:50%;bottom:42px;transform:translateX(-50%);background:#1A1E45;color:#fff;font-size:12.5px;padding:10px 18px;border-radius:10px;z-index:99;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);opacity:0;transition:.25s';
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.style.opacity = '1');
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 1800);
+}
+
+function match(q){
+  if (!q) return null;
+  let best = null, score = 0;
+  for (const item of KB){
+    let s = 0;
+    for (const k of item.kw) if (q.includes(k)) s += 2;
+    if (q.includes(item.title)) s += 3;
+    if (s > score){ score = s; best = item; }
+  }
+  // 低于阈值视为未命中，不能退回第一条
+  return score >= 2 ? best : null;
+}
+
+/* ================= 渲染 ================= */
+/* 答案对象缓存：卡片按钮点击时按 key 取回，避免串答案 */
+let ansSeq = 0;
+const ANS_CACHE = new Map();
+function cacheAnswer(d){ const k = 'ans' + (++ansSeq); ANS_CACHE.set(k, d); return k; }
+function openManualByKey(k){ const d = ANS_CACHE.get(k); if (d) openManual(d); }
+
+function renderAnswer(d){
+  const L = d.labels || ['申请条件', '所需材料', '办理流程'];
+  const ansKey = cacheAnswer(d);
+  const cond = d.cond.map(c => `
+    <div class="li"><span class="dot"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>${c}</span></div>`).join('');
+  const mats = d.mats.map(m => `<span class="tg">${m}</span>`).join('');
+  const steps = d.steps.map((s, i) => `
+    <div class="step">
+      <div class="bar"></div>
+      <div class="num">${i + 1}</div>
+      <div class="txt"><b>${s[0]}</b>${s[1] ? '　' + s[1] : ''}</div>
+    </div>`).join('');
+
+  return `
+  <div class="msg ai">
+    <div class="ava"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+    <div class="msg-body">
+      <div class="bubble">
+        <div class="b-head">
+          <span class="who">校园问答助手</span>
+          <span class="tag-live">依据学生手册</span>
+          <span class="t">刚刚</span>
+        </div>
+
+        <div class="trace">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+          已检索《学生手册》全文中 4 处相关条款，最佳匹配 <b>第 ${d.page} 页</b>
+          <svg class="ic chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+        </div>
+
+        <p class="lead">${d.lead}</p>
+
+        <div class="sec">
+          <div class="sec-h">${L[0]}</div>
+          <div class="list">${cond}</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">${L[1]}</div>
+          <div class="tags">${mats}</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">${L[2]}</div>
+          <div class="steps">${steps}</div>
+        </div>
+
+        <div class="note">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-pin"/></svg>
+          <span>${d.note}</span>
+        </div>
+
+        <div class="src" onclick="openManualByKey('${ansKey}')">
+          <div class="src-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+          <div class="src-b">
+            <div class="k">依据出处</div>
+            <div class="v">《琼台师范学院学生手册（2025 修订）》<b>第 ${d.page} 页</b> · ${d.chapter}</div>
+          </div>
+          <span class="pg-badge">P${d.page}</span>
+        </div>
+
+        <div class="b-foot">
+          <button onclick="toast('答案已复制')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-copy"/></svg> 复制</button>
+          <button onclick="toast('感谢反馈，已记录')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-up"/></svg> 有帮助</button>
+          <button onclick="toast('已提交，我们会核对原文')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg> 不准确</button>
+          <span class="sp">依据 2025 修订版</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderFulltext(d){
+  const ansKey = cacheAnswer(d);
+  const raw = (d.text || '').replace(/</g, '&lt;');
+  const body = raw.length > 760 ? raw.slice(0, 760) + '…' : raw;
+  const where = FT_TOTAL ? `全书 ${FT_TOTAL} 条条款` : '全书条款';
+
+  return `
+  <div class="msg ai">
+    <div class="ava"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+    <div class="msg-body">
+      <div class="bubble">
+        <div class="b-head">
+          <span class="who">校园问答助手</span>
+          <span class="tag-live">手册原文</span>
+          <span class="t">刚刚</span>
+        </div>
+
+        <div class="trace">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+          在${where}中检索，最相关的条款是<b>${d.art}</b>
+          <svg class="ic chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+        </div>
+
+        <div class="ft-meta">
+          <span class="ft-doc">${d.doc}</span>
+          <span class="ft-art">${d.art}</span>
+        </div>
+
+        <p class="ft-quote">${body}</p>
+
+        <div class="src" onclick="openManualByKey('${ansKey}')">
+          <div class="src-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg></div>
+          <div class="src-b">
+            <div class="k">依据出处</div>
+            <div class="v">《琼台师范学院学生手册（2025 修订）》<b>第 ${d.page} 页</b> · ${d.doc}</div>
+          </div>
+          <span class="pg-badge">P${d.page}</span>
+        </div>
+
+        <div class="b-foot">
+          <button onclick="toast('已复制原文')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-copy"/></svg> 复制</button>
+          <button onclick="toast('感谢反馈')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-up"/></svg> 有帮助</button>
+          <button onclick="toast('已提交，我们会核对')"><svg class="ic" viewBox="0 0 24 24"><use href="#i-down"/></svg> 不准确</button>
+          <span class="sp">原文摘录 · 未经改写</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderRail(d, animate = true){
+  if (!d) { renderRailEmpty(); return; }
+  if (d.mode === 'tool' && typeof wbRenderRail === 'function') { wbRenderRail(d); return; }
+  if (d.mode === 'ai' && typeof wbRenderAiRail === 'function') { wbRenderAiRail(d); return; }
+  if (d.mode === 'fulltext') { renderRailFulltext(d); return; }
+  const key = cacheAnswer(d);
+  const excerpt = d.excerpt.slice(0, 3).join('</p><p class="ind">');
+  const rel = d.rel.map(r => `
+    <button onclick="ask('${r.replace(/'/g, "\\'")}')">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+      <span>${r}</span>
+    </button>`).join('');
+
+  $('#railBody').innerHTML = `
+    <div class="r-card" style="${animate ? 'animation:fadeUp .35s ease both' : ''}">
+      <div class="rc-hd">
+        <div class="rc-t"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg> 手册原文</div>
+        <span class="pg-badge">P${d.page}</span>
+      </div>
+      <div class="paper">
+        <div class="paper-hd">${d.head}</div>
+        <div class="paper-body">
+          <p class="ind">${excerpt}</p>
+        </div>
+        <div class="paper-ft">— ${d.page} —</div>
+      </div>
+      <button class="rc-link" onclick="openManualByKey('${key}')">
+        在手册中打开完整页面 <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+      </button>
+    </div>
+
+    <div class="r-card">
+      <div class="rc-hd"><div class="rc-t"><svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg> 条款信息</div></div>
+      <div class="meta-row"><span>所属章节</span><b>${d.chapter.split('·')[0].trim()}</b></div>
+      <div class="meta-row"><span>条目位置</span><b>第 ${d.page} 页</b></div>
+      <div class="meta-row"><span>版本</span><b>2025 修订版</b></div>
+      <div class="meta-row"><span>效力状态</span><b style="color:var(--teal)">现行有效</b></div>
+    </div>
+
+    <div class="r-card">
+      <div class="rc-hd"><div class="rc-t"><svg class="ic" viewBox="0 0 24 24"><use href="#i-chat"/></svg> 你可能还想问</div></div>
+      <div class="rel">${rel}</div>
+    </div>`;
+}
+
+function chapterIndexForPage(page){
+  let idx = 0;
+  HOT_TOC.forEach(([, p], i) => { if (page >= parseInt(p.replace('P', ''), 10)) idx = i; });
+  return idx;
+}
+
+function renderRailFulltext(d){
+  const key = cacheAnswer(d);
+  const body = (d.text || '').slice(0, 520).replace(/</g, '&lt;');
+  $('#railBody').innerHTML = `
+    <div class="r-card">
+      <div class="rc-hd">
+        <div class="rc-t"><svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg> 手册原文</div>
+        <span class="pg-badge">P${d.page}</span>
+      </div>
+      <div class="paper">
+        <div class="paper-hd">${d.doc}</div>
+        <div class="paper-body"><p class="ind">${body}${(d.text || '').length > 520 ? '…' : ''}</p></div>
+        <div class="paper-ft">— ${d.page} —</div>
+      </div>
+      <button class="rc-link" onclick="openManualByKey('${key}')">
+        在手册中打开完整页面 <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+      </button>
+    </div>
+
+    <div class="r-card">
+      <div class="rc-hd"><div class="rc-t"><svg class="ic" viewBox="0 0 24 24"><use href="#i-file"/></svg> 条款信息</div></div>
+      <div class="meta-row"><span>所属制度</span><b style="font-size:11px;text-align:right">${d.doc}</b></div>
+      <div class="meta-row"><span>条款</span><b>${d.art}</b></div>
+      <div class="meta-row"><span>页码</span><b>第 ${d.page} 页</b></div>
+      <div class="meta-row"><span>版本</span><b>2025 修订版</b></div>
+    </div>
+
+    <div class="rail-foot" style="border:none;padding:4px 4px 0;background:none">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>
+      全文检索命中，内容为手册原文摘录
+    </div>`;
+}
+
+let SECTIONS = [];
+let openSec = -1;
+
+function sectionIndexForPage(page){
+  let idx = 0;
+  SECTIONS.forEach((s, i) => { if (page >= (s.page || 1)) idx = i; });
+  return idx;
+}
+
+function renderToc(page){
+  if (!SECTIONS.length){
+    $('#toc').innerHTML = '<div style="padding:10px 8px;font-size:11.5px;color:var(--ink4)">目录加载中…</div>';
+    return;
+  }
+  const act = sectionIndexForPage(page);
+  openSec = act;
+
+  $('#toc').innerHTML = SECTIONS.map((s, i) => {
+    const open = i === openSec;
+    const cur = i === act;
+    const docs = (s.docs || []).map(d => `
+      <button class="toc-doc" title="${d.name}（第 ${d.page} 页）" onclick="jumpToPage(${d.page}, this)">
+        <span>${d.name}</span><i>P${d.page}</i>
+      </button>`).join('');
+    return `
+      <div class="toc-sec ${open ? 'open' : ''}">
+        <button class="toc-sec-h ${cur ? 'on' : ''}" onclick="toggleSec(${i})">
+          <span>${s.name}</span>
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+        </button>
+        <div class="toc-docs">${docs}</div>
+      </div>`;
+  }).join('');
+
+  // 打开时把当前编滚到可见位置（只滚 .toc，避免连带滚动外层容器）
+  scrollTocTo(document.querySelectorAll('.toc-sec')[act]);
+}
+
+/* 只滚动 .toc 自身，不用 scrollIntoView（它会连父级一起滚） */
+function scrollTocTo(el){
+  const toc = document.querySelector('.toc');
+  if (!toc || !el) return;
+  const top = el.offsetTop - toc.offsetTop;
+  if (top < toc.scrollTop || top + 40 > toc.scrollTop + toc.clientHeight){
+    toc.scrollTop = Math.max(0, top - 16);
+  }
+}
+
+function toggleSec(i){
+  openSec = (openSec === i) ? -1 : i;
+  document.querySelectorAll('.toc-sec').forEach((el, k) => el.classList.toggle('open', k === openSec));
+  if (openSec === i) {
+    scrollTocTo(document.querySelectorAll('.toc-sec')[i]);
+  }
+}
+
+function jumpToPage(page, el){
+  $('#mPage').textContent = '第 ' + page + ' 页';
+  switchTab('pdf', page);
+  document.querySelectorAll('.toc-doc').forEach(b => b.classList.remove('on'));
+  if (el) el.classList.add('on');
+}
+
+function openManualById(id){
+  const d = KB.find(k => k.id === id) || current;
+  openManual(d);
+}
+
+function openManual(d){
+  if (typeof d === 'number') d = current;
+  if (!d) return;
+  current = d;
+  const isFt = d.mode === 'fulltext' || String(d.id || '').startsWith('ft-');
+
+  renderToc(d.page);
+  $('#mPage').textContent = '第 ' + d.page + ' 页';
+  $('#bpNum').textContent = '— ' + d.page + ' —';
+
+  if (isFt){
+    $('#mTitle').textContent = d.doc;
+    $('#mSub').textContent = d.art;
+    $('#bpCh').textContent = d.doc;
+    $('#bpH').textContent = d.art;
+    $('#bpBody').innerHTML = `<p>${(d.text || '').replace(/</g, '&lt;')}</p>`;
+  } else {
+    $('#mTitle').textContent = d.head;
+    $('#mSub').textContent = d.title;
+    $('#bpCh').textContent = d.head;
+    $('#bpH').textContent = d.headNum;
+    $('#bpBody').innerHTML = (d.excerpt || []).map((p, i) =>
+      `<p class="${i === 0 ? '' : 'ind'}">${p}</p>`).join('');
+  }
+
+  // 必须先让弹窗可见，再加载 PDF：在 display:none 的容器里初始化的 PDF 不会渲染
+  $('#modal').classList.remove('hidden');
+
+  // 保持用户当前所在的视图：正在看原书就继续看原书（自动跳到新页码）
+  if (activeTab === 'pdf') {
+    switchTab('pdf', d.page);
+  } else {
+    switchTab('paper');
+  }
+}
+
+/* —— 手册原书 PDF（内页页码 = PDF 页码 - 4） —— */
+const PDF_FILE = encodeURI('assets/琼台师范学院学生手册（2025修订）.pdf');
+let pdfLoadedPage = null;
+
+function pdfUrl(innerPage){
+  const pdfPage = innerPage + 4;
+  return PDF_FILE + '#page=' + pdfPage + '&zoom=page-width&navpanes=0';
+}
+
+let activeTab = 'paper';
+
+/* 重建 iframe 而不是改 src：
+   只改 #page= 哈希时浏览器不会重新导航，PDF 会停在上一次的页码。 */
+function loadPdf(innerPage){
+  const url = pdfUrl(innerPage);
+  const wrap = $('#pdfArea');
+  const old = document.getElementById('pdfFrame');
+  const ifr = document.createElement('iframe');
+  ifr.id = 'pdfFrame';
+  ifr.title = '琼台师范学院学生手册（2025 修订）原文';
+  ifr.src = url;
+  if (old && old.parentNode) old.parentNode.replaceChild(ifr, old);
+  else wrap.appendChild(ifr);
+  $('#pdfExt').href = url;
+}
+
+function switchTab(tab, forcePage){
+  const paper = tab === 'paper';
+  activeTab = tab;
+  $('#segPaper').classList.toggle('on', paper);
+  $('#segPdf').classList.toggle('on', !paper);
+  $('#pageArea').classList.toggle('hidden', !paper);
+  $('#pdfArea').classList.toggle('hidden', paper);
+  $('#pdfExt').classList.toggle('show', !paper);
+  if (!paper){
+    const p = forcePage || (current ? current.page : 1);
+    if (pdfLoadedPage !== p){
+      loadPdf(p);
+      pdfLoadedPage = p;
+    }
+  }
+}
+
+function openFullManual(){
+  openManual(current);
+  switchTab('pdf', 1);
+}
+
+function closeManual(){ $('#modal').classList.add('hidden'); }
+
+/* ================= 交互 ================= */
+function newChat(){
+  $('#welcome').classList.remove('hidden');
+  $('#thread').classList.add('hidden');
+  $('#thread').innerHTML = '';
+  $('#composerWrap').classList.add('hidden');
+  $('#stream').classList.add('center');
+  highlightHist(d.id);
+  renderRail(current, false);
+}
+
+async function ask(q){
+  q = (q || '').trim();
+  if (!q){ toast('请输入你想咨询的问题'); return; }
+
+  $('#welcome').classList.add('hidden');
+  $('#stream').classList.remove('center');
+  $('#thread').classList.remove('hidden');
+  $('#composerWrap').classList.remove('hidden');
+  $('#composerInput').value = '';
+
+  const thread = $('#thread');
+
+  // 用户气泡
+  const me = document.createElement('div');
+  me.className = 'msg me';
+  me.innerHTML = `
+    <div class="ava me">李</div>
+    <div class="msg-body"><div class="bubble-me">${q.replace(/[<>]/g, '')}</div></div>`;
+  thread.appendChild(me);
+
+  // 思考中
+  const typing = document.createElement('div');
+  typing.className = 'msg ai';
+  typing.innerHTML = `
+    <div class="ava"><svg class="ic" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+    <div class="msg-body"><div class="bubble" style="padding:12px 18px">
+      <div class="typing"><i></i><i></i><i></i><span>正在检索并生成回答…</span></div>
+    </div></div>`;
+  thread.appendChild(typing);
+  scrollDown();
+
+  // 走后端（命中知识库 / 调用 AI / 落库），失败则回退本地匹配
+  const [resolved] = await Promise.all([resolveAnswer(q), sleep(620)]);
+  const d = resolved.item;
+  const aiError = resolved.aiError || '';
+  typing.remove();
+  let scrollTarget = null;
+
+  if (d){
+    const isTool = d.mode === 'tool' && typeof wbRenderTool === 'function';
+    const isAi = d.mode === 'ai' && typeof wbRenderAiAnswer === 'function';
+    if (!isTool && !isAi) current = d;
+
+    if (isTool){
+      thread.insertAdjacentHTML('beforeend', wbRenderTool(d));
+      if (typeof wbRenderRail === 'function') wbRenderRail(d);
+      else renderRailEmpty();
+      if (typeof wbAfterTool === 'function') wbAfterTool(d);
+      highlightHist(null);
+    } else if (isAi) {
+      thread.insertAdjacentHTML('beforeend', wbRenderAiAnswer(d, aiError));
+      scrollTarget = thread.lastElementChild;
+      if (typeof wbRenderAiRail === 'function') wbRenderAiRail(d);
+      else renderRailEmpty();
+      highlightHist(null);
+      // 只把 AI 对话放进上下文，供下一轮追问使用
+      window.__aiHistory = window.__aiHistory || [];
+      window.__aiHistory.push({ role: 'user', content: q }, { role: 'assistant', content: d.content });
+      window.__aiHistory = window.__aiHistory.slice(-8);
+    } else {
+      if (d.mode === 'fulltext'){
+        thread.insertAdjacentHTML('beforeend', renderFulltext(d));
+      } else {
+        thread.insertAdjacentHTML('beforeend', renderAnswer(d));
+      }
+      renderRail(d);
+      highlightHist(d.id);
+    }
+  } else {
+    if (aiError && typeof wbRenderAiError === 'function') {
+      thread.insertAdjacentHTML('beforeend', wbRenderAiError(aiError));
+    } else {
+      thread.insertAdjacentHTML('beforeend', renderNotFound(q));
+    }
+    renderRailEmpty();
+    highlightHist(null);
+  }
+  if (scrollTarget) {
+    requestAnimationFrame(() => scrollToElement(scrollTarget));
+  } else {
+    scrollDown();
+  }
+}
+
+function highlightHist(id){
+  document.querySelectorAll('.hist-item').forEach(e => {
+    e.classList.toggle('on', e.dataset.id === id);
+  });
+}
+
+function scrollDown(){
+  const s = $('#stream');
+  s.scrollTop = s.scrollHeight;
+}
+
+/* 长回答（AI 卡片）滚到开头，避免用户一上来只看到结尾 */
+function scrollToElement(el){
+  const s = $('#stream');
+  if (!el || !s) return;
+  const sr = s.getBoundingClientRect();
+  const er = el.getBoundingClientRect();
+  s.scrollTop += er.top - sr.top;
+}
+
+/* ================= 演示直达 ================= */
+(async function init(){
+  renderRail(KB[0], false);
+  loadKB();
+  checkDbStatus();
+
+  const p = new URLSearchParams(location.search);
+  if (p.get('still') === '1') document.documentElement.classList.add('no-anim');
+  if (p.get('mode') === 'register') setAuthMode('register');
+  const demo = p.get('demo');
+
+  // 直接带问题打开（分享链接 / 截图用）
+  // 等 workbench.js 加载完再提问，AI 回答才能渲染成 AI 卡片
+  if (p.get('q')){
+    const question = p.get('q');
+    enterApp(null);
+    const run = () => ask(question);
+    if (document.readyState === 'complete') setTimeout(run, 0);
+    else window.addEventListener('load', () => setTimeout(run, 0), { once: true });
+    return;
+  }
+
+  // 自动化验收：真实点击「登录」→ 提问（不依赖 demo 直达）
+  if (p.get('auto') === '1'){
+    setTimeout(() => {
+      document.querySelector('.btn-primary').click();
+      setTimeout(() => ask(KB[0].q), 500);
+    }, 80);
+    return;
+  }
+
+  // 桌面应用模式：无登录体系，直接进入问答
+  if (p.get('desktop') === '1'){
+    // 离线版：隐藏数据库相关入口，用户无需感知
+    const navDb = document.getElementById('navDb');
+    if (navDb) navDb.style.display = 'none';
+    try {
+      const d = await API.req('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ studentNo: '202301152038', password: 'campus2025' })
+      });
+      API.token = d.token;
+      localStorage.setItem('xw_token', d.token);
+    } catch (_) {}
+    enterApp(null);
+    return;
+  }
+
+  // 正常入口：有登录态就直接进
+  if (!demo){
+    if (API.token){
+      try {
+        const me = await API.req('/api/auth/me');
+        enterApp(me.user);
+        return;
+      } catch (_) {
+        API.token = '';
+        localStorage.removeItem('xw_token');
+      }
+    }
+    return;
+  }
+
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+
+  if (demo === 'home') return;
+
+  const id = p.get('id') || 'scholarship';
+  const d = KB.find(k => k.id === id) || KB[0];
+  const thread = $('#thread');
+  $('#welcome').classList.add('hidden');
+  $('#stream').classList.remove('center');
+  $('#thread').classList.remove('hidden');
+  $('#composerWrap').classList.remove('hidden');
+
+  thread.insertAdjacentHTML('beforeend', `
+    <div class="msg me">
+      <div class="ava me">李</div>
+      <div class="msg-body"><div class="bubble-me">${d.q}</div></div>
+    </div>`);
+  thread.insertAdjacentHTML('beforeend', renderAnswer(d));
+  renderRail(d, false);
+  highlightHist(d.id);
+
+  if (demo === 'manual') openManual(d);
+  if (demo === 'pdf'){ openManual(d); switchTab('pdf', d.page); }
+
+  // 自检：展开最长的第四编并滚到底（用于验证超长目录可滚动）
+  if (p.get('tocend') === '1'){
+    setTimeout(() => {
+      if (SECTIONS.length > 4) toggleSec(4);
+      setTimeout(() => {
+        const toc = document.querySelector('.toc');
+        if (toc) toc.scrollTop = 99999;
+      }, 400);
+    }, 900);
+  }
+})();
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeManual();
+});
+</script>
+<!-- 功能大厅：右侧抽屉，点卡片进入对应面板 -->
+<div class="hall-mask hidden" id="hallMask" onclick="closeHall()"></div>
+<aside class="hall hidden" id="hall">
+  <div class="hall-hd">
+    <div>
+      <b>功能大厅</b>
+      <span>学习安排 · 效率工具 · 系统</span>
+    </div>
+    <button class="wb-iconbtn" onclick="closeHall()" title="关闭"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="hall-body" id="hallBody"></div>
+  <div class="hall-ft">
+    <svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>
+    点卡片进入对应面板；面板顶部的页签可以快速切换，对话里也能直接问课表、考试、成绩或待办。
+  </div>
+</aside>
+
+<!-- 学习工作台弹窗宿主（放在 body 级，聊天页也能打开说明/提醒设置） -->
+<div class="wb-modal-host hidden" id="wbModalHost"></div>
+
+<script src="/workbench.js?v=9"></script>
+</body>
+</html>
+
+
+
+
+
+

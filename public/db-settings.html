@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>数据库连接 · 晓问校园</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#111331;--ink2:#4A4F6E;--ink3:#888EAC;--ink4:#B4B9D0;
+    --brand:#4A5BF7;--brand2:#7B4DFF;--brand-soft:#EDEFFF;
+    --teal:#0BB4A0;--teal-soft:#E4F8F4;
+    --amber:#F0A020;--amber-soft:#FFF4E0;
+    --red:#E5484D;--red-soft:#FFF1F1;
+    --bg:#F1F3F9;--card:#fff;--line:#E7E9F5;
+    --sh:0 18px 44px -26px rgba(24,28,80,.4);
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  html,body{min-height:100%}
+  body{
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(900px 520px at 6% -8%,#E4E8FF 0%,rgba(228,232,255,0) 60%),
+      radial-gradient(760px 520px at 98% 2%,#DFF6F2 0%,rgba(223,246,242,0) 58%),
+      #F1F3F9;
+    color:var(--ink);-webkit-font-smoothing:antialiased;padding:0 0 60px;
+  }
+  .topbar{
+    height:62px;display:flex;align-items:center;gap:14px;padding:0 28px;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;
+  }
+  .logo{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(140deg,#7B8BFF,#4A5BF7 55%,#7B4DFF);
+    color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 14px -8px rgba(74,91,247,.9)}
+  .topbar b{font-size:14.5px;font-weight:700}
+  .topbar span{font-size:12px;color:var(--ink3)}
+  .topbar .sp{flex:1}
+  .back{
+    display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink2);
+    font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:9px;border:1px solid var(--line);
+    background:#fff;transition:.16s;
+  }
+  .back:hover{color:var(--brand);border-color:#D5DAF8;background:#FAFBFF}
+
+  .wrap{max-width:880px;margin:0 auto;padding:30px 24px 0}
+  .page-h1{font-size:25px;font-weight:750;letter-spacing:-.5px;margin-bottom:7px}
+  .page-sub{font-size:13.5px;color:var(--ink3);line-height:1.7;margin-bottom:24px}
+
+  /* 状态卡 */
+  .status{
+    background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;
+    box-shadow:var(--sh);margin-bottom:20px;position:relative;overflow:hidden;
+  }
+  .status::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ink4);transition:.3s}
+  .status.ok::before{background:var(--teal)}
+  .status.bad::before{background:var(--red)}
+  .st-row{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--ink4);flex:none;transition:.3s}
+  .status.ok .dot{background:var(--teal);box-shadow:0 0 0 4px rgba(11,180,160,.16)}
+  .status.bad .dot{background:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.14)}
+  .st-title{font-size:15px;font-weight:700}
+  .st-badge{margin-left:auto;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:7px;
+    background:var(--brand-soft);color:var(--brand)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .cell{background:#FAFBFF;border:1px solid #EFF1F9;border-radius:11px;padding:11px 13px}
+  .cell .k{font-size:10.5px;color:var(--ink4);letter-spacing:.5px;margin-bottom:5px}
+  .cell .v{font-size:13px;font-weight:600;color:var(--ink2);word-break:break-all}
+  .cell .v.mono{font-family:var(--mono);font-size:12px;font-weight:500}
+  .err-box{
+    margin-top:13px;padding:11px 13px;border-radius:10px;background:var(--red-soft);
+    border:1px solid #FFD9D9;color:#C0392B;font-size:12.5px;line-height:1.6;
+  }
+
+  /* 配置面板 */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--sh)}
+  .panel h2{font-size:16px;font-weight:750;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .panel h2 em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--brand);
+    background:var(--brand-soft);padding:3px 8px;border-radius:6px;letter-spacing:.4px}
+  .panel .desc{font-size:12.5px;color:var(--ink3);line-height:1.7;margin-bottom:20px}
+
+  .drivers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+  .drv{
+    border:1.5px solid var(--line);border-radius:13px;padding:14px 15px;cursor:pointer;
+    transition:.18s;background:#fff;position:relative;
+  }
+  .drv:hover{border-color:#CFD4EE;background:#FAFBFF}
+  .drv.on{border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(74,91,247,.08)}
+  .drv b{display:block;font-size:13.5px;margin-bottom:4px}
+  .drv span{font-size:11.5px;color:var(--ink3);line-height:1.5;display:block}
+  .drv input{position:absolute;opacity:0;pointer-events:none}
+  .drv .tick{
+    position:absolute;right:12px;top:12px;width:16px;height:16px;border-radius:50%;
+    border:1.5px solid #D5D9EC;display:grid;place-items:center;font-size:10px;color:#fff;
+  }
+  .drv.on .tick{background:var(--brand);border-color:var(--brand)}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  .fld{display:flex;flex-direction:column;gap:7px}
+  .fld.wide{grid-column:1 / -1}
+  .fld label{font-size:12.5px;font-weight:600;color:var(--ink2)}
+  .fld input{
+    height:44px;border-radius:11px;border:1.5px solid var(--line);background:#FAFBFF;
+    padding:0 13px;font-size:13px;font-family:inherit;color:var(--ink);outline:none;transition:.18s;
+  }
+  .fld input.mono{font-family:var(--mono);font-size:12.5px}
+  .fld input::placeholder{color:#B9BDD2}
+  .fld input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(74,91,247,.1)}
+  .fld .hint{font-size:11px;color:var(--ink4);line-height:1.5}
+
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{
+    height:42px;padding:0 20px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    font-size:13px;font-weight:600;color:var(--ink2);font-family:inherit;cursor:pointer;transition:.16s;
+    display:flex;align-items:center;gap:7px;
+  }
+  .btn:hover{border-color:#CFD4EE;background:#FAFBFF}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.primary{
+    background:linear-gradient(100deg,#4A5BF7,#7B4DFF);color:#fff;border:none;
+    box-shadow:0 12px 26px -14px rgba(74,91,247,.9);
+  }
+  .btn.primary:hover{transform:translateY(-1px)}
+  .result{margin-top:16px;font-size:12.5px;line-height:1.65;padding:12px 14px;border-radius:11px;display:none}
+  .result.show{display:block}
+  .result.ok{background:var(--teal-soft);border:1px solid #BFEDE5;color:#07776A}
+  .result.bad{background:var(--red-soft);border:1px solid #FFD9D9;color:#C0392B}
+  .result code{font-family:var(--mono);font-size:11.5px;background:rgba(0,0,0,.05);padding:1px 5px;border-radius:4px}
+
+  .note{
+    margin-top:20px;background:#fff;border:1px dashed #DDE1F2;border-radius:14px;padding:16px 18px;
+    font-size:12.5px;color:var(--ink3);line-height:1.85;
+  }
+  .note b{color:var(--ink2)}
+  .note code{
+    font-family:var(--mono);font-size:11.5px;background:#F4F5FB;border:1px solid #E7E9F5;
+    padding:2px 6px;border-radius:5px;color:var(--brand);
+  }
+  .note ol{margin:8px 0 0 18px}
+  .note li{margin-bottom:4px}
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr 1fr}
+    .drivers{grid-template-columns:1fr}
+    .fields{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">问</div>
+  <div>
+    <b>晓问校园</b>
+    <span style="display:block">数据库连接</span>
+  </div>
+  <div class="sp"></div>
+  <a class="back" href="/">← 返回应用</a>
+</header>
+
+<div class="wrap">
+  <h1 class="page-h1">数据库连接</h1>
+  <p class="page-sub">
+    这里决定「用户信息」和「问答记录」存在哪里。默认是零配置的 SQLite，直接可用；
+    要接你自己的 MySQL / PostgreSQL，选好驱动、填上连接信息，测试通过后点「保存并启用」即可，无需重启。
+  </p>
+
+  <section class="status" id="status">
+    <div class="st-row">
+      <i class="dot"></i>
+      <div class="st-title" id="stTitle">正在检测…</div>
+      <div class="st-badge" id="stBadge">—</div>
+    </div>
+    <div class="grid" id="stGrid"></div>
+    <div id="stErr"></div>
+  </section>
+
+  <section class="panel">
+    <h2>连接配置 <em>config/database.json</em></h2>
+    <p class="desc">选择驱动后填写参数。保存时会写入配置文件并立即重连当前服务。</p>
+
+    <div class="drivers" id="drivers">
+      <label class="drv" data-driver="sqlite">
+        <input type="radio" name="driver" value="sqlite" />
+        <b>SQLite</b>
+        <span>本地文件，零配置<br>适合本地演示</span>
+        <i class="tick">✓</i>
+      </label>
+      <label class="drv" data-driver="mysql">
+        <input type="radio" name="driver" value="mysql" />
+        <b>MySQL</b>
+        <span>需先装 mysql2<br>适合学院服务器</span>
+        <i class="tick">✓</i>
+      </label>
+      <label class="drv" data-driver="postgres">
+        <input type="radio" name="driver" value="postgres" />
+        <b>PostgreSQL</b>
+        <span>需先装 pg<br>适合云端部署</span>
+        <i class="tick">✓</i>
+      </label>
+    </div>
+
+    <div class="fields" id="fields"></div>
+
+    <div class="actions">
+      <button class="btn" id="btnTest">测试连接</button>
+      <button class="btn primary" id="btnSave">保存并启用</button>
+      <span style="font-size:11.5px;color:var(--ink4)" id="hintTip"></span>
+    </div>
+
+    <div class="result" id="result"></div>
+  </section>
+
+  <div class="note">
+    <b>也可以直接改文件：</b><code>config/database.json</code>，改完重启 <code>node server.js</code> 生效。
+    <ol>
+      <li>用 MySQL：先 <code>npm i mysql2</code>，建库 <code>CREATE DATABASE campus_qa DEFAULT CHARSET utf8mb4</code>，再把 <code>driver</code> 改成 <code>mysql</code> 填好账号密码。</li>
+      <li>用 PostgreSQL：先 <code>npm i pg</code>，建库后把 <code>driver</code> 改成 <code>postgres</code> 并填连接串。</li>
+      <li>表结构会自动创建：<code>users</code>（用户）、<code>conversations</code>（问答记录）、<code>audit_log</code>（操作日志）。</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let currentConfig = null;
+
+const FIELDS = {
+  sqlite: [
+    { key: 'file', label: '数据库文件路径', placeholder: './db/app.db', hint: '相对项目根目录；文件不存在会自动创建', mono: true, wide: true }
+  ],
+  mysql: [
+    { key: 'host', label: '主机地址', placeholder: '127.0.0.1' },
+    { key: 'port', label: '端口', placeholder: '3306', type: 'number' },
+    { key: 'user', label: '用户名', placeholder: 'root' },
+    { key: 'password', label: '密码', placeholder: '数据库密码', type: 'password' },
+    { key: 'database', label: '数据库名', placeholder: 'campus_qa', wide: true }
+  ],
+  postgres: [
+    { key: 'connectionString', label: '连接串', placeholder: 'postgres://user:pass@127.0.0.1:5432/campus_qa', mono: true, wide: true }
+  ]
+};
+
+const LABEL = { sqlite: 'SQLite', mysql: 'MySQL', postgres: 'PostgreSQL' };
+let activeDriver = 'sqlite';
+
+function renderFields() {
+  const conf = (currentConfig && currentConfig[activeDriver]) || {};
+  $('#fields').innerHTML = FIELDS[activeDriver].map(f => `
+    <div class="fld ${f.wide ? 'wide' : ''}">
+      <label>${f.label}</label>
+      <input data-key="${f.key}" type="${f.type || 'text'}"
+             class="${f.mono ? 'mono' : ''}"
+             placeholder="${f.placeholder || ''}"
+             value="${conf[f.key] != null ? String(conf[f.key]).replace(/"/g, '&quot;') : ''}" />
+      ${f.hint ? `<span class="hint">${f.hint}</span>` : ''}
+    </div>`).join('');
+}
+
+function selectDriver(d) {
+  activeDriver = d;
+  document.querySelectorAll('.drv').forEach(el => el.classList.toggle('on', el.dataset.driver === d));
+  document.querySelector(`.drv[data-driver="${d}"] input`).checked = true;
+  renderFields();
+  $('#hintTip').textContent = d === 'sqlite'
+    ? '零依赖，直接可用'
+    : `需要先安装驱动：npm i ${d === 'mysql' ? 'mysql2' : 'pg'}`;
+  $('#result').className = 'result';
+}
+
+function collectConfig() {
+  const base = currentConfig ? JSON.parse(JSON.stringify(currentConfig)) : {};
+  const section = {};
+  $('#fields').querySelectorAll('input[data-key]').forEach(inp => {
+    section[inp.dataset.key] = inp.type === 'number' ? Number(inp.value || 0) : inp.value;
+  });
+  base.driver = activeDriver;
+  base[activeDriver] = section;
+  return { ...base, ...{ driver: activeDriver } };
+}
+
+function showResult(ok, html) {
+  const el = $('#result');
+  el.className = 'result show ' + (ok ? 'ok' : 'bad');
+  el.innerHTML = html;
+}
+
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/db/status');
+    const s = await r.json();
+    currentConfig = s.config;
+
+    const box = $('#status');
+    box.className = 'status ' + (s.connected ? 'ok' : 'bad');
+    $('#stTitle').textContent = s.connected ? '数据库已连接' : '数据库未连接';
+    $('#stBadge').textContent = s.driverLabel || LABEL[s.driver] || s.driver;
+
+    const st = s.stats || {};
+    const cells = [
+      { k: '驱动', v: s.driverLabel || LABEL[s.driver] || s.driver },
+      { k: '位置', v: s.target || '—', mono: true },
+      { k: '用户数', v: st.users != null ? st.users + ' 人' : '—' },
+      { k: '问答记录', v: st.conversations != null ? st.conversations + ' 条' : '—' },
+      { k: '数据表', v: st.tables && st.tables.length ? st.tables.join(' / ') : '—', mono: true, wide: true }
+    ];
+    $('#stGrid').innerHTML = cells.map(c => `
+      <div class="cell" ${c.wide ? 'style="grid-column:1/-1"' : ''}>
+        <div class="k">${c.k}</div>
+        <div class="v ${c.mono ? 'mono' : ''}">${c.v}</div>
+      </div>`).join('');
+
+    $('#stErr').innerHTML = s.error
+      ? `<div class="err-box"><b>连接失败：</b>${s.error}</div>`
+      : '';
+
+    selectDriver(s.driver || 'sqlite');
+  } catch (e) {
+    $('#status').className = 'status bad';
+    $('#stTitle').textContent = '无法连接后端服务';
+    $('#stBadge').textContent = 'OFFLINE';
+    $('#stGrid').innerHTML = '';
+    $('#stErr').innerHTML = `<div class="err-box">请先在项目根目录运行 <code>node server.js</code>，再刷新本页。</div>`;
+  }
+}
+
+document.querySelectorAll('.drv').forEach(el => {
+  el.addEventListener('click', () => selectDriver(el.dataset.driver));
+});
+
+$('#btnTest').addEventListener('click', async () => {
+  const btn = $('#btnTest');
+  btn.disabled = true;
+  btn.textContent = '测试中…';
+  try {
+    const r = await fetch('/api/db/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ config: collectConfig() })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      showResult(true, `连接成功（${d.ms} ms）· 驱动 <code>${d.driverLabel}</code> · 目标 <code>${d.target}</code><br>
+        已有数据表：<code>${(d.tables || []).join(' / ') || '（将自动创建）'}</code> · 用户 ${d.users} 人`);
+    } else {
+      showResult(false, `连接失败：${d.error || '未知错误'}`);
+    }
+  } catch (e) {
+    showResult(false, '请求失败，请确认后端服务在运行。');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '测试连接';
+  }
+});
+
+$('#btnSave').addEventListener('click', async () => {
+  const btn = $('#btnSave');
+  btn.disabled = true;
+  btn.textContent = '正在切换…';
+  try {
+    const r = await fetch('/api/db/activate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ config: collectConfig() })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      showResult(true, `已切换并启用：<code>${d.driver}</code> · 目标 <code>${d.target}</code>。配置已写入 <code>config/database.json</code>。`);
+      setTimeout(loadStatus, 400);
+    } else {
+      showResult(false, `启用失败：${d.error || '未知错误'}`);
+    }
+  } catch (e) {
+    showResult(false, '请求失败，请确认后端服务在运行。');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '保存并启用';
+  }
+});
+
+loadStatus();
+</script>
+</body>
+</html>

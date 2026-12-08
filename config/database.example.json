@@ -1,0 +1,16 @@
+﻿{
+  "_说明": "示例配置。首次使用请复制为同目录下的 database.json（该文件已被 .gitignore 忽略）。",
+  "driver": "sqlite",
+  "sqlite": { "file": "./db/app.db" },
+  "mysql": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "root",
+    "password": "",
+    "database": "xiaowen_campus",
+    "charset": "utf8mb4"
+  },
+  "postgres": { "connectionString": "postgres://postgres:your-password@127.0.0.1:5432/campus_qa" },
+  "server": { "host": "127.0.0.1", "port": 3000 },
+  "auth": { "sessionMinutes": 720 }
+}

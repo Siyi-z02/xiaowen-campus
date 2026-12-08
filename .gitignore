@@ -1,0 +1,47 @@
+﻿# ---------- 依赖（体积大、可由 npm ci 重建）----------
+node_modules/
+.npmcache/
+
+# ---------- 本机数据 / 隐私（绝对不能上传）----------
+db/app.db
+db/*.db
+db/*.db-journal
+db/*.db-wal
+db/*.sqlite
+data/ai-config.json
+data/workbench.json
+config/database.json
+uploads/
+.appdata/
+appdata/
+
+# ---------- 日志 / 临时文件 ----------
+*.log
+*.err
+_t.err
+_t.log
+npm-debug.log*
+
+# ---------- 打包产物 / Electron 运行时（不属于源码）----------
+dist/
+build/
+out/
+*.exe
+*.dll
+*.pak
+*.bin
+*.dat
+locales/
+resources.pak
+icudtl.dat
+LICENSES.chromium.html
+shots/
+tools/
+
+# ---------- 编辑器 / 系统 ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
